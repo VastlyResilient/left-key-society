@@ -1,0 +1,89 @@
+# Shot S2 — Driver's Door Opens (Locked Camera, Roof Down, Unattended Motion per D3 / V2)
+# Motion Dossier & Impossibility Ledger per image-to-video-direction.md & physical-action-direction.md
+
+shot_id: "S2"
+title: "Driver's Door Swing Open"
+film: "A"
+scroll_range: [0.26, 0.38]
+anchors:
+  start: "K1"   # Door closed, theta ~ 105 deg, close on driver's side
+  end: "K2"     # Door open 65 deg, warm interior courtesy lights illuminated
+duration_target_sec: 3.5   # Production target (<= 5s rule); 84 frames @ 24fps
+fps: 24
+frames: 84
+
+purpose:
+  visitor_takeaway: "The driver's door of Wilberto's exact white 2014 911 Carrera Cabriolet smoothly unlatches and swings open 65 degrees on its front hinge, illuminating the Yachting Blue leather cabin and inviting the visitor to step inside."
+  visual_thesis: "Heavy precision-hinged aluminum door opening into warm blue-leather cabin light against a cool wet nocturnal hangar apron."
+
+coordinate_frame:
+  camera_mode: "LOCKED"
+  camera_azimuth_deg: 105.0
+  camera_motion: "None — tripod-locked throughout all 84 frames so only the door and interior lighting change."
+  world_axes:
+    nose: "+Y"
+    rear: "-Y"
+    driver_left: "-X"
+    passenger_right: "+X"
+    up: "+Z"
+
+object_ledger:
+  car_body_chassis:
+    material: "Solid white painted aluminum/steel monocoque with navy soft top stowed flush"
+    start_state: "Stationary, all four 20-inch ten-twin-spoke wheels firmly planted on wet concrete apron"
+    permitted_motion: "NONE — zero suspension bounce, zero wheel roll, zero body drift"
+    end_state: "Pixel-identical to K1 everywhere outside the driver door silhouette and newly exposed cabin/reflection"
+  driver_door_assembly:
+    parts:
+      - "Solid white outer aluminum door skin"
+      - "Flush body-colour exterior door handle"
+      - "Door-mounted white side mirror (rigidly bolted to upper-front door skin)"
+      - "Yachting Blue leather inner door panel with satin-silver BOSE speaker trim swoop and silver pull"
+      - "Lower inner door-edge red/white safety courtesy lens"
+      - "Frameless side window glass fully lowered inside door cavity (roof down, D1)"
+    constraint: "Rigid-body rotation ONLY about near-vertical front A-pillar hinge axis at front vertical shut-line"
+    start_state: "0 deg — flush and closed against front fender and rear quarter shut-lines (K1)"
+    path: "Smooth outward arc counterclockwise (viewed from above) around fixed front hinge from 0 deg to 65 deg"
+    timing_target:
+      - "t=0.00s–0.25s (frames 0–6): calm closed hold, latch releases, subtle warm interior courtesy glow begins"
+      - "t=0.25s–2.85s (frames 6–68): smooth S-curve outward swing from 0 deg through 32 deg midpoint to 65 deg"
+      - "t=2.85s–3.50s (frames 68–83): gentle damped check-strap detent settle at 65 deg and calm final hold (K2)"
+    deformation: "ZERO — rigid metal door panel never bows, stretches, scales, or bends"
+    end_state: "65 deg open, resting cleanly at check-strap detent (K2), exposing inner blue door panel, brushed door sill, steering wheel, and Yachting Blue driver seat"
+  cabin_interior_and_lights:
+    start_state: "Visible over open-top beltline in dim ambient hangar spill; courtesy lights off/low"
+    driving_event: "Door latch microswitch wakes Body Control Module on unlatch (t=0.15s–0.85s)"
+    permitted_motion: "Warm overhead windshield-header LED and soft footwell glow smoothly fade up, illuminating Yachting Blue leather seats, three-spoke steering wheel, silver console, and wet apron reflection beneath the opening door. Seats, steering wheel, and console remain 100% stationary."
+    end_state: "Warmly lit Yachting Blue cabin clearly visible through open doorway (K2)"
+  environment:
+    description: "Wet concrete hangar apron at night, closed hangar wall in distance, light mist, warm floodlights + cool spill"
+    permitted_motion: "Wet apron reflection tracks the moving white door and interior spill naturally; hangar architecture, lights, and ground cracks remain 100% locked"
+
+occlusions:
+  - "As door opens past ~25 deg, its outer front edge briefly tucks cleanly behind the front fender lip (real Porsche hinge clearance) while its rear edge swings toward camera-left, revealing the Yachting Blue driver seat, door sill, and steering wheel."
+  - "Door-mounted white mirror swings outward with the door and stays clearly attached at all angles."
+
+impossibility_ledger:
+  # Visible evidence that IMMEDIATELY REJECTS a candidate clip (fail closed):
+  - check: "hinge_detachment"
+    failure_evidence: "Front vertical edge of door floats away from A-pillar seam, translates sideways, or opens from the rear (suicide door)."
+  - check: "panel_stretch_or_morph"
+    failure_evidence: "Door lengthens, shrinks, bends like rubber, or changes vertical height between 0 deg and 65 deg."
+  - check: "mirror_stays_behind"
+    failure_evidence: "White side mirror remains glued to the fender/A-pillar, duplicates into two mirrors, or disappears during the swing."
+  - check: "phantom_glass_or_roof"
+    failure_evidence: "A raised frameless window pane, window frame, or closed roof materializes on the opening door or above the beltline."
+  - check: "background_or_chassis_drift"
+    failure_evidence: "Camera moves/zooms, rear wheel spokes morph, body outside door shifts (`drift_from_anchor` exceeds threshold), or parked car slides on wet ground."
+  - check: "cabin_identity_drift"
+    failure_evidence: "Steering wheel switches to right-hand drive, seats turn black/tan/red instead of Yachting Blue, manual shifter appears, or cabin geometry warps while door swings."
+  - check: "forbidden_entities"
+    failure_evidence: "Any human hand, sleeve, person, jet, second car, red caliper, or projected ground crest logo appears."
+  - check: "reverse_cleanliness"
+    failure_evidence: "When played backwards (beat S4), door closure exhibits jitter, light pop, or non-monotonic angle reversal."
+
+prompt_action_chronology: >
+  Tripod-locked night camera at 105 degrees off the driver side of the parked white 2014 Porsche 911 Carrera Cabriolet with roof stowed and frameless side windows lowered.
+  Frames hold steady on the closed flush driver door, then the door smoothly unlatches with no person in frame and rotates rigidly outward on its front A-pillar hinge from 0 to 65 degrees, carrying its door-mounted white side mirror cleanly as one solid aluminum piece.
+  As the door swings open, subtle warm interior courtesy light fades up inside the Yachting Blue leather cockpit and reflects gently off the wet concrete apron, revealing the blue leather inner door card with satin-silver BOSE speaker trim, the brushed sill, the left-hand three-spoke steering wheel, and the perforated blue sport seat before settling calmly at 65 degrees.
+  The camera, white car body, 20-inch ten twin-spoke wheels, silver calipers, and wet night hangar stay completely still.

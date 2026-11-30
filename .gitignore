@@ -1,5 +1,6 @@
 # Listing photos, outside references, and heavy pipeline scratch — never published or committed
-production/refs/
+production/refs/*
+!production/refs/SOURCES.md
 pipeline/work/
 __pycache__/
 *.pyc

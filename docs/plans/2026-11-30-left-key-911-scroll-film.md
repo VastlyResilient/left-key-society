@@ -291,10 +291,10 @@ left-key-society/
 ### Task 3: Gap references and door research
 **Files:** create `production/refs/outside/` (ignored), `production/shots/S2.yaml` (motion dossier part), `production/refs/SOURCES.md` (tracked list of URLs and dates).
 
-- [ ] Collect real photos and walk-around footage of a 991 first-series Carrera Cabriolet for the gaps in 2.2: door open from outside, inner door panel, sill, cabin from between the seats, top-down. Prefer blue leather cabins. Record every URL and date. These are internal references and are never published.
-- [ ] Research how this door actually moves, from primary or first-hand sources: hinge position, maximum opening angle, whether the frameless glass drops before the door moves, what lights come on. Record sources and limits.
-- [ ] Write the S2 motion dossier and impossibility ledger as required by `references/image-to-video-direction.md` and `references/physical-action-direction.md`: each part's start state, constraint, path, timing target, end state, and the visible evidence that would mean failure (door stretches, hinge edge detaches, mirror stays behind, glass changes shape, cabin changes while the door moves).
-- [ ] Commit `SOURCES.md` and `S2.yaml`.
+- [x] Collect real photos and walk-around footage of a 991 first-series Carrera Cabriolet for the gaps in 2.2: door open from outside, inner door panel, sill, cabin from between the seats, top-down. Prefer blue leather cabins. Record every URL and date. These are internal references and are never published.
+- [x] Research how this door actually moves, from primary or first-hand sources: hinge position, maximum opening angle, whether the frameless glass drops before the door moves, what lights come on. Record sources and limits.
+- [x] Write the S2 motion dossier and impossibility ledger as required by `references/image-to-video-direction.md` and `references/physical-action-direction.md`: each part's start state, constraint, path, timing target, end state, and the visible evidence that would mean failure (door stretches, hinge edge detaches, mirror stays behind, glass changes shape, cabin changes while the door moves).
+- [x] Commit `SOURCES.md` and `S2.yaml`.
 
 ### Phase 1 — Geometry and previz (T4 is enough)
 
