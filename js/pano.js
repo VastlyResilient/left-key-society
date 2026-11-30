@@ -245,6 +245,40 @@ export function initPano(panoSrc = 'assets/pano/equirect.jpg') {
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
+  // Full keyboard accessibility for the cabin panorama canvas
+  canvas.addEventListener('keydown', (e) => {
+    if (!active) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); targetYaw -= 12; }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); targetYaw += 12; }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); targetPitch = clampPitchForViewport(targetPitch + 6); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); targetPitch = clampPitchForViewport(targetPitch - 6); }
+  });
+
+  // Optional subtle phone device-tilt enabled strictly AFTER the visitor's first touch (Task 15)
+  let tiltBound = false;
+  let baseGamma = null;
+  let baseBeta = null;
+  function bindTiltOnce() {
+    if (tiltBound || typeof window.DeviceOrientationEvent === 'undefined') return;
+    tiltBound = true;
+    const attach = () => {
+      window.addEventListener('deviceorientation', (ev) => {
+        if (!active || drag || ev.gamma == null || ev.beta == null) return;
+        if (baseGamma === null) { baseGamma = ev.gamma; baseBeta = ev.beta; return; }
+        const dGamma = Math.max(-18, Math.min(18, ev.gamma - baseGamma));
+        const dBeta = Math.max(-12, Math.min(12, ev.beta - baseBeta));
+        targetYaw = ENTRY.yaw + dGamma * 0.45;
+        targetPitch = clampPitchForViewport(ENTRY.pitch + dBeta * 0.25);
+      }, { passive: true });
+    };
+    if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+      // Never prompt unrequested dialogs; only attach if already permitted silently
+      return;
+    }
+    attach();
+  }
+  window.addEventListener('touchstart', bindTiltOnce, { passive: true, once: true });
+
   // Wire the 5 filmstrip preset viewpoint buttons
   document.querySelectorAll('[data-pano-view]').forEach((btn) => {
     btn.addEventListener('click', () => {

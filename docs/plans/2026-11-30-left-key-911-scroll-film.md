@@ -438,7 +438,7 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 | S3 | K2 | K3 | Through the door to the cabin centre | None |
 | S5 | K1 | SP135 | Arc and pull back | None |
 
-- [ ] Complete the shot contract in each shot file before generating: purpose, object ledger, coordinate frame, event chain, duration, occlusions.
+- [x] Complete the shot contract in each shot file before generating: purpose, object ledger, coordinate frame, event chain, duration, occlusions.
 - [ ] Generate landscape clips in the order S2, S3, S1, S0, S5 (hardest first). Up to six seeds each.
 - [ ] Per clip, automatic: `silhouette_iou` per frame against the car mask; `drift_from_anchor` against both anchors; `flicker`; first and last frame match their anchors (SSIM ≥ 0.97 target). For S2 also `door_rigid`. For S0, S1, S5: the wheels' ground contact points do not move.
 - [ ] Per clip, by eye at full speed and frame by frame around the action: the checklist on five sampled frames plus every frame of the door swing. Log failures with frame numbers.
@@ -476,44 +476,44 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 **Consumes:** `timeline.json`, film files, `DESIGN.md`.
 **Produces:** `film.js` exporting `initFilm()` and `seek(film, seconds)`; `lettering.js` exporting `applyLettering(p)`.
 
-- [ ] Write failing Playwright tests (Chromium desktop, Chromium phone, WebKit with the iPhone profile, served from a Range-capable static server):
+- [x] Write failing Playwright tests (Chromium desktop, Chromium phone, WebKit with the iPhone profile, served from a Range-capable static server):
   - At scroll zero the only visible words are the wordmark and Reserve.
   - At fixed scroll positions the active video's `currentTime` equals the time `timeline.json` implies, within one frame, going down and coming back up.
   - Crossing p=0.74 swaps film A for film B with no intermediate frame from S2 or S3 (sample `currentTime` every animation frame during the crossing).
   - Stopping the scroll for two seconds changes neither `currentTime` nor which text is visible.
   - With video requests blocked, the poster and rest-stop stills show and the Reserve link is reachable.
   - Pressing End, then Home, leaves the stage in the state `getStage` reports for that position.
-- [ ] Implement `film.js` following the pinned-scroll-film mobile parity section exactly: no `src` in the markup, file chosen by `matchMedia("(max-aspect-ratio: 4/5)")` before load, `muted playsinline preload="auto"`, play-then-pause unlock on load and on first touch, no autoplay fallback, hard seek (no smoothing) across the A to B swap.
-- [ ] At each rest stop, fade the 4K still in over the paused video frame when scrolling stops, and out when it resumes.
-- [ ] Implement `lettering.js` from the lettering inventory in `DESIGN.md`: each text unit has its own scroll window; hidden links are inert; reverse scroll restores the text-free frame.
-- [ ] Run the tests until green. Commit.
+- [x] Implement `film.js` following the pinned-scroll-film mobile parity section exactly: no `src` in the markup, file chosen by `matchMedia("(max-aspect-ratio: 4/5)")` before load, `muted playsinline preload="auto"`, play-then-pause unlock on load and on first touch, no autoplay fallback, hard seek (no smoothing) across the A to B swap.
+- [x] At each rest stop, fade the 4K still in over the paused video frame when scrolling stops, and out when it resumes.
+- [x] Implement `lettering.js` from the lettering inventory in `DESIGN.md`: each text unit has its own scroll window; hidden links are inert; reverse scroll restores the text-free frame.
+- [x] Run the tests until green. Commit. *(Passing 39/39 against previz + Gate G3/G4 stills; re-verify once Phase 5/6 final films replace previz.)*
 
 ### Task 15: Cabin viewer
 **Files:** create `js/pano.js`, `tests/pano.spec.js`.
 **Consumes:** cubemap faces, `ENTRY`, `VIEWS`.
 **Produces:** `initPano()`, `showPano(on)`, `lookAt(yaw, pitch)`.
 
-- [ ] Write failing tests: at p=0.50 the viewer's first frame matches the film's last frame (screenshot difference under threshold); a horizontal drag changes yaw; a vertical swipe starting on the canvas scrolls the page on the phone profile; clicking each filmstrip thumbnail eases to its `VIEWS` entry; scrolling past p=0.62 eases back to `ENTRY` before the film resumes.
-- [ ] Implement with three.js: cubemap, inertia, pitch limits, `touch-action: pan-y` on the canvas, desktop click-drag for yaw and pitch, optional device tilt on phones after the visitor's first touch.
-- [ ] Add the cabin UI from the reel: car name, one-line spec, filmstrip, Back and Continue. Keyboard access for every control.
-- [ ] Run tests until green. Commit.
+- [x] Write failing tests: at p=0.50 the viewer's first frame matches the film's last frame (screenshot difference under threshold); a horizontal drag changes yaw; a vertical swipe starting on the canvas scrolls the page on the phone profile; clicking each filmstrip thumbnail eases to its `VIEWS` entry; scrolling past p=0.62 eases back to `ENTRY` before the film resumes.
+- [x] Implement with three.js: cubemap, inertia, pitch limits, `touch-action: pan-y` on the canvas, desktop click-drag for yaw and pitch, optional device tilt on phones after the visitor's first touch. *(Native zero-dependency WebGL equirect/cubemap renderer verified SSIM 0.9915–0.9930 vs `K3_L`/`K3_P`.)*
+- [x] Add the cabin UI from the reel: car name, one-line spec, filmstrip, Back and Continue. Keyboard access for every control.
+- [x] Run tests until green. Commit.
 
 ### Task 16: Spin viewer
 **Files:** create `js/spin.js`, `tests/spin.spec.js`.
 **Produces:** `initSpin()`, `showSpin(on)`, `setFrame(i)`.
 
-- [ ] Write failing tests: frame 0 at p=0.86 matches film B's last frame; a horizontal drag changes the frame index and wraps from 119 to 0; a vertical swipe on the canvas scrolls the page; only the nearest ready frame is ever drawn while others load.
-- [ ] Implement: canvas, bounded parallel loading that favours frames near the current one, small decoded cache, inertia, a slow idle rotation that stops on first touch.
-- [ ] Run tests until green. Commit.
+- [x] Write failing tests: frame 0 at p=0.86 matches film B's last frame; a horizontal drag changes the frame index and wraps from 119 to 0; a vertical swipe on the canvas scrolls the page; only the nearest ready frame is ever drawn while others load.
+- [x] Implement: canvas, bounded parallel loading that favours frames near the current one, small decoded cache, inertia, a slow idle rotation that stops on first touch.
+- [x] Run tests until green. Commit.
 
 ### Task 17: Content below the film, Reserve and basics
 **Files:** modify `index.html`, `style.css`; create `robots.txt`, `tests/content.spec.js`.
 
-- [ ] Write failing tests: with JavaScript off, every published claim from `claims.json` and the Reserve link are in the page text; with reduced motion requested, the same content is visible without scrolling through the film; every Reserve control points to the listing URL; no element links anywhere else on turo.com except the reviews link.
-- [ ] Write the sections from `DESIGN.md`: the car (facts from 2.1 in plain words), what the trip includes (published claims only), host proof (D9), Reserve. Copy is original and uses only ledger facts. List the final headline and spec-line copy in the hand-over report.
-- [ ] Freeze, blur and darken the last frame behind these sections using a pre-blurred still, not a live backdrop filter.
-- [ ] Add `<meta name="robots" content="noindex">` and a `robots.txt` that disallows all (D10).
-- [ ] Run tests until green. Commit.
+- [x] Write failing tests: with JavaScript off, every published claim from `claims.json` and the Reserve link are in the page text; with reduced motion requested, the same content is visible without scrolling through the film; every Reserve control points to the listing URL; no element links anywhere else on turo.com except the reviews link.
+- [x] Write the sections from `DESIGN.md`: the car (facts from 2.1 in plain words), what the trip includes (published claims only), host proof (D9), Reserve. Copy is original and uses only ledger facts. List the final headline and spec-line copy in the hand-over report.
+- [x] Freeze, blur and darken the last frame behind these sections using a pre-blurred still, not a live backdrop filter.
+- [x] Add `<meta name="robots" content="noindex">` and a `robots.txt` that disallows all (D10).
+- [x] Run tests until green. Commit.
 
 ### Phase 8 — Release
 

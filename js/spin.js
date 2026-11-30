@@ -8,6 +8,7 @@
  */
 const FRAME_COUNT = 120;
 const MAX_INFLIGHT = 4;
+const MAX_CACHE = 48;
 
 const wrapEl = () => document.querySelector('[data-spin-wrap]');
 const canvasEl = () => document.querySelector('[data-spin-canvas]');
@@ -19,17 +20,34 @@ let velocity = 0;
 let idleActive = true;
 let rafId = 0;
 let orient = 'l';
+let hiTier = false;
 
-const cache = new Map();       // idx -> HTMLImageElement (loaded)
+const cache = new Map();       // idx -> HTMLImageElement (bounded decoded cache <= MAX_CACHE)
 const inflight = new Set();    // idx currently loading
 
 function wrapIdx(i) {
   return ((Math.round(i) % FRAME_COUNT) + FRAME_COUNT) % FRAME_COUNT;
 }
 
+function circularDist(a, b) {
+  const d = Math.abs(wrapIdx(a) - wrapIdx(b));
+  return Math.min(d, FRAME_COUNT - d);
+}
+
+function evictFarFrames(centerIdx) {
+  if (cache.size <= MAX_CACHE) return;
+  const entries = [...cache.keys()].sort((a, b) => circularDist(b, centerIdx) - circularDist(a, centerIdx));
+  while (cache.size > MAX_CACHE && entries.length) {
+    const far = entries.shift();
+    if (far % 15 === 0) continue; // Keep the 8 sparse 45° anchors always warm
+    cache.delete(far);
+  }
+}
+
 function frameUrl(idx) {
   const num = String(wrapIdx(idx)).padStart(3, '0');
-  return `assets/spin/${orient}/${num}.webp`;
+  const dir = hiTier ? `${orient}-hi` : orient;
+  return `assets/spin/${dir}/${num}.webp`;
 }
 
 function findNearestReady(targetIdx) {
@@ -63,6 +81,7 @@ function scheduleLoads(centerIdx) {
     img.onload = () => {
       inflight.delete(idx);
       cache.set(idx, img);
+      evictFarFrames(currentFrame);
       if (active) draw();
       scheduleLoads(currentFrame);
     };
@@ -196,6 +215,20 @@ export function initSpin() {
   const endDrag = () => { drag = null; };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+
+  // Full keyboard access for exterior 360 spin
+  canvas.addEventListener('keydown', (e) => {
+    if (!active) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); idleActive = false; setFrame(currentFrame - 2); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); idleActive = false; setFrame(currentFrame + 2); }
+  });
+
+  // Enable hi-tier WebP automatically when timeline.json advertises two spin tiers on desktop hi-DPR
+  fetch('assets/film/timeline.json').then((r) => (r.ok ? r.json() : null)).then((tl) => {
+    if (tl && tl.spin_tiers && (window.devicePixelRatio || 1) >= 1.5 && window.innerWidth >= 1400) {
+      hiTier = true;
+    }
+  }).catch(() => {});
 
   window.addEventListener('resize', () => { if (active) draw(); });
 }

@@ -30,6 +30,10 @@ object_ledger:
   environment: "Closed nocturnal aircraft hangar wall in background, light ground mist, four warm floodlights with cool blue-slate spill, realistic wet concrete specular reflection."
 occlusions:
   - "None; clean unobstructed front-left three-quarter view at theta ~ 40 deg."
+event_chain:
+  - { t_sec: 0.0, event: "Camera starts at K0 wide nocturnal arrival (theta=40 deg, car ~30% width), headlamps softly glowing." }
+  - { t_sec: 1.5, event: "Steady rectilinear push-in along ground-level track; wet concrete specular reflections glide smoothly; car and all four wheels remain completely motionless." }
+  - { t_sec: 3.0, event: "Camera settles cleanly on K0b (theta=42 deg) with flush stowed tonneau and both Yachting Blue headrests visible." }
 prompt_action_chronology: >
   Wide night establishing shot on a wet dark concrete hangar apron in light mist.
   The parked solid-white 2014 Porsche 911 Carrera Cabriolet with roof stowed sits motionless at roughly 30 percent of frame width at a 40-degree front-left three-quarter angle, headlamps and slim front LED strips softly lit, casting crisp wet reflections on the dark concrete below.

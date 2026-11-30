@@ -42,6 +42,8 @@ export function createFilmController() {
   const posterEl = document.querySelector('[data-poster]');
   const restR1 = document.querySelector('[data-rest="R1"]');
   const restR2 = document.querySelector('[data-rest="R2"]');
+  const restR1Avif = document.querySelector('[data-rest-avif="R1"]');
+  const restR2Avif = document.querySelector('[data-rest-avif="R2"]');
   const mqPortrait = window.matchMedia('(max-aspect-ratio: 4/5)');
 
   let timeline = DEFAULT_TIMELINE;
@@ -66,6 +68,13 @@ export function createFilmController() {
     if (vidB) vidB.poster = currentOrient === 'P' ? vidB.dataset.posterP : vidB.dataset.posterL;
     if (restR1) restR1.src = `assets/stills/r1-${sfx}.jpg`;
     if (restR2) restR2.src = `assets/stills/r2-${sfx}.jpg`;
+    if (timeline?.avif) {
+      if (restR1Avif) restR1Avif.srcset = `assets/stills/r1-${sfx}.avif`;
+      if (restR2Avif) restR2Avif.srcset = `assets/stills/r2-${sfx}.avif`;
+    } else {
+      if (restR1Avif) restR1Avif.removeAttribute('srcset');
+      if (restR2Avif) restR2Avif.removeAttribute('srcset');
+    }
   }
 
   async function loadVideoSource(videoEl, url) {

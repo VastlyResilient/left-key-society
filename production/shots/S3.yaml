@@ -38,6 +38,10 @@ object_ledger:
   cabin: "Yachting Blue leather sport seats, left-hand three-spoke steering wheel with Porsche crest, five-dial cluster, rising brushed-silver centre console with PDK automatic lever, PCM screen with hard keys, and open night sky above."
 occlusions:
   - "Open driver door passes cleanly to camera-left as lens crosses the door sill with >= 10 cm clearance from door, seat bolster, and steering wheel."
+event_chain:
+  - { t_sec: 0.0, event: "Camera begins at K2 outside the 65-degree open driver door (glass 100% lowered, warm sill puddle lit)." }
+  - { t_sec: 1.8, event: "Camera glides smoothly across the door sill >=10 cm clear of open door, Yachting Blue bolster, and 3-spoke steering wheel; door and cabin remain motionless." }
+  - { t_sec: 3.5, event: "Camera settles cleanly at cabin centre K3 matching PANO ENTRY (yaw=0, pitch=-10, L fov=92 / P fov=66)." }
 prompt_action_chronology: >
   Smooth single-take camera glide starting from outside the 65-degree open driver's door of the parked white 2014 Porsche 911 Carrera Cabriolet (K2) and moving steadily through the wide open doorway above the driver seat bolster into the centre of the warmly lit Yachting Blue leather cabin (K3).
   The open driver door, white side mirror, blue leather inner door card with silver BOSE trim, three-spoke steering wheel on the left, five-dial cluster, brushed-silver PDK automatic console, and PCM navigation screen remain completely solid and motionless as perspective smoothly widens into the driver cockpit entry view.

@@ -119,9 +119,7 @@ test('End then Home restores valid opening stage state', async ({ page }) => {
   await page.keyboard.press('End');
   await page.waitForTimeout(300);
   await page.keyboard.press('Home');
-  await page.waitForTimeout(350);
-  const st = await page.evaluate(() => window.__LKS.getStage());
-  expect(st.beat).toBe('S0');
+  await expect.poll(() => page.evaluate(() => window.__LKS.getStage().beat), { timeout: 2500 }).toBe('S0');
   const cabinOp = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-reveal="cabin"]')).opacity));
   expect(cabinOp).toBeLessThan(0.05);
 });

@@ -17,6 +17,22 @@ camera:
   target: [0.0, 0.0, 0.62]
 purpose:
   visitor_takeaway: "Allow the visitor to drag horizontally through all 360 degrees around Wilberto's exact white 991.1 Carrera Cabriolet on the wet night hangar apron."
+coordinate_frame:
+  world_axes: { nose: "+Y", rear: "-Y", driver_left: "-X", passenger_right: "+X", up: "+Z" }
+object_ledger:
+  car: "Stationary Solid White 2014 Porsche 911 Carrera Cabriolet (991.1) parked roof-down with doors closed, 20-inch 10-twin-spoke Turbo wheels, silver calipers, clear LED tail lenses, 1 wide oval exhaust tip per side, blank dark rear plate holder."
+  environment: "Dark gabled corrugated steel aircraft hangar and wet dark concrete airfield apron; zero floor or lighting jump across segments."
+occlusions:
+  - "Standard self-occlusion around body flanks; every 45-deg anchor (SP135..SP090) locked to Gate G3 approved stills."
+event_chain:
+  - { seg: 0, range: "SP135->SP180", frames: "000..014", event: "Rear-left 3/4 orbits smoothly to dead-on symmetrical 180 deg straight rear." }
+  - { seg: 1, range: "SP180->SP225", frames: "015..029", event: "Straight rear orbits to rear-right 225 deg showing passenger flank and single oval tips." }
+  - { seg: 2, range: "SP225->SP270", frames: "030..044", event: "Rear-right orbits to pure dead-on 270 deg passenger broadside facing right." }
+  - { seg: 3, range: "SP270->SP315", frames: "045..059", event: "Passenger broadside orbits to front-right 315 deg revealing LHD steering wheel." }
+  - { seg: 4, range: "SP315->SP000", frames: "060..074", event: "Front-right orbits to symmetrical 0 deg straight front with clean plate-free bumper." }
+  - { seg: 5, range: "SP000->SP045", frames: "075..089", event: "Straight front orbits to front-left 45 deg showing driver side and amber marker." }
+  - { seg: 6, range: "SP045->SP090", frames: "090..104", event: "Front-left orbits to pure dead-on 90 deg driver broadside facing left." }
+  - { seg: 7, range: "SP090->SP135", frames: "105..119", event: "Driver broadside closes seamlessly back onto SP135 (frame 119 -> 000 zero flicker)." }
 prompt_action_chronology: >
   Constant-radius, constant-height 360-degree camera orbit around the stationary solid-white 2014 Porsche 911 Carrera Cabriolet parked roof-down on the wet nocturnal concrete hangar apron.
   Starting at 135 degrees rear-left (frame 0 = SP135), advancing in 3-degree steps across rear (180), passenger side (270), dead front (0), driver side (90), and returning seamlessly to 135 degrees.

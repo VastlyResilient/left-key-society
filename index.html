@@ -81,19 +81,25 @@
             aria-hidden="true"
           ></video>
 
-          <!-- High-resolution 4K rest-stop stills (fade cleanly over paused video when scrolling stops) -->
-          <img class="stage__rest" data-rest="R1" alt="" aria-hidden="true" />
-          <img class="stage__rest" data-rest="R2" alt="" aria-hidden="true" />
+          <!-- High-resolution 4K rest-stop stills (AVIF with JPEG fallback; fade cleanly over paused video when scrolling stops) -->
+          <picture style="display:contents">
+            <source type="image/avif" data-rest-avif="R1" />
+            <img class="stage__rest" data-rest="R1" alt="" aria-hidden="true" />
+          </picture>
+          <picture style="display:contents">
+            <source type="image/avif" data-rest-avif="R2" />
+            <img class="stage__rest" data-rest="R2" alt="" aria-hidden="true" />
+          </picture>
         </div>
 
         <!-- Layer 2: Interactive 360 Cabin Panorama (Beat C, p=0.50..0.62) -->
         <div class="stage__pano" data-pano-wrap aria-hidden="true" hidden>
-          <canvas class="stage__pano-canvas" data-pano-canvas aria-label="Interactive 360 degree interior view of the 2014 Porsche 911 Carrera Cabriolet"></canvas>
+          <canvas class="stage__pano-canvas" data-pano-canvas tabindex="0" aria-label="Interactive 360 degree interior view of the 2014 Porsche 911 Carrera Cabriolet. Drag or use arrow keys to look around."></canvas>
         </div>
 
         <!-- Layer 3: Interactive 120-Frame Exterior 360 Spin (Beat SP, p=0.86..1.00) -->
         <div class="stage__spin" data-spin-wrap aria-hidden="true" hidden>
-          <canvas class="stage__spin-canvas" data-spin-canvas aria-label="Interactive 360 degree exterior drag-to-spin view of the 2014 Porsche 911 Carrera Cabriolet"></canvas>
+          <canvas class="stage__spin-canvas" data-spin-canvas tabindex="0" aria-label="Interactive 360 degree exterior drag-to-spin view of the 2014 Porsche 911 Carrera Cabriolet. Drag or use left and right arrow keys to rotate."></canvas>
         </div>
 
         <!-- Subtle feathered edge vignette only (zero rectangular card panels over film) -->

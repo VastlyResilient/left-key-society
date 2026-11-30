@@ -30,6 +30,10 @@ object_ledger:
   environment: "Locked night hangar wall, warm overhead floodlight reflections gliding smoothly across glossy white paint and wet concrete."
 occlusions:
   - "Front fender curves naturally away as camera arcs from 42 deg past 90 deg to 105 deg, exposing full driver door profile and upper Yachting Blue seat headrests."
+event_chain:
+  - { t_sec: 0.0, event: "Camera departs K0b (theta=42 deg) in a continuous smooth arc around the driver's front fender." }
+  - { t_sec: 2.0, event: "Passing 75-90 deg broadside: 20-inch 10-twin-spoke Turbo wheels, silver calipers, amber front side marker, and door-mounted white mirror stay rigidly locked on wet concrete." }
+  - { t_sec: 4.0, event: "Camera settles eye-level at K1 (theta=105 deg) facing closed driver's door with clear rear tail lens, single oval tip, and >=6% portrait margins." }
 prompt_action_chronology: >
   Continuous steady camera dolly arcing smoothly from 42 degrees front-left around the parked solid-white 2014 Porsche 911 Carrera Cabriolet to 105 degrees close beside the closed driver's door.
   The car stays completely parked and motionless with roof stowed and frameless side windows lowered; its 20-inch two-tone ten twin-spoke wheels, silver calipers, amber front side marker, and door-mounted white mirror hold exact rigid proportions while wet concrete reflections glide naturally underneath.
