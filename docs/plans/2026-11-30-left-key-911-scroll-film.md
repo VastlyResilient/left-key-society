@@ -399,13 +399,13 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 **Consumes:** control passes, `build_prompt`, checks.
 **Produces:** accepted `K0 K0b K1 K2 SP000…SP315` in L, then in P, at the still model's largest native size (at least 2K on the long edge). Task 13 brings them to 3840×2160 and 2160×3840.
 
-- [ ] Generate `K0_L` first: eight seeds, automatic checks, checklist, contact sheet of the best three. This frame sets the look of the whole scene, so have the independent reviewer agent choose between the best three against the reel's mood and the checklist.
-- [ ] Generate the remaining landscape anchors in this order: `K0b K1 K2`, then `SP135 SP090 SP045 SP000 SP315 SP270 SP225 SP180`. Each one takes the accepted `K0_L` as a look reference and the photos from `view_map`.
-- [ ] For `SP180` and its neighbours, run `read_tail_text`. If the lettering is wrong, repair that region with photo 11 as reference and re-check. If it cannot be made right, leave the tail unlettered and record it.
-- [ ] `K2` must agree with `K1` everywhere outside the door and the newly visible cabin: `drift_from_anchor(K2, K1, mask outside door)` within threshold.
-- [ ] Generate every portrait anchor with its accepted landscape twin as an input reference and the portrait control pass.
-- [ ] Independent agent repeats the checklist on all accepted anchors.
-- [ ] **Gate G3 (self-run):** the independent reviewer passes or rejects each anchor on the contact sheets, L and P. Regenerate the rejects. Write the review records, save the sheets in `review/G3/` and send them to Bobby as a report. Commit records.
+- [x] Generate `K0_L` first: eight seeds, automatic checks, checklist, contact sheet of the best three. This frame sets the look of the whole scene, so have the independent reviewer agent choose between the best three against the reel's mood and the checklist.
+- [x] Generate the remaining landscape anchors in this order: `K0b K1 K2`, then `SP135 SP090 SP045 SP000 SP315 SP270 SP225 SP180`. Each one takes the accepted `K0_L` as a look reference and the photos from `view_map`.
+- [x] For `SP180` and its neighbours, run `read_tail_text`. If the lettering is wrong, repair that region with photo 11 as reference and re-check. If it cannot be made right, leave the tail unlettered and record it.
+- [x] `K2` must agree with `K1` everywhere outside the door and the newly visible cabin: `drift_from_anchor(K2, K1, mask outside door)` within threshold.
+- [x] Generate every portrait anchor with its accepted landscape twin as an input reference and the portrait control pass.
+- [x] Independent agent repeats the checklist on all accepted anchors.
+- [x] **Gate G3 (self-run):** the independent reviewer passes or rejects each anchor on the contact sheets, L and P. Regenerate the rejects. Write the review records, save the sheets in `review/G3/` and send them to Bobby as a report. Commit records.
 
 ### Phase 4 — Cabin
 
@@ -414,15 +414,15 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 **Consumes:** photos 15 to 20, outside references, the equirectangular depth pass, accepted `K0_L` and `K2_L`.
 **Produces:** `equirect_8192.png` (8192×4096), `ENTRY = { yaw, pitch, fov_l, fov_p }`, `VIEWS = [dash, driver, passenger, rear, console]` each with yaw and pitch, and anchors `K3_L`, `K3_P` rendered from the panorama at `ENTRY`.
 
-- [ ] Write the failing math test: perspective → equirect → perspective round trip moves no pixel by more than 1 px for a 100° tile at five yaw and pitch settings.
-- [ ] Implement the projection functions. Run until green.
-- [ ] Build the panorama by overlapping tiles, each 100° wide at 2048²: forward (photos 15, 16, 20), right (16, 18), left with the open door (18, outside references, `K2_L`), rear (17), down (19, 16), up (sky and hangar from the `K0_L` look). For each new tile: project the accepted tiles into its view, mask what is still empty, fill only the mask, keep at least 30% overlap.
-- [ ] Per tile: checklist items for the cabin (left-hand drive, blue leather, silver console, automatic lever, two rear seats, screen with hard keys), straight lines stay straight, no visible seam at overlaps.
-- [ ] Floor mats: accept "PORSCHE" lettering only if it reads back correctly. Otherwise plain mats.
-- [ ] Assemble, upscale to 8192×4096 under the fidelity lock, convert to cubemap faces.
-- [ ] Render `K3_L` and `K3_P` from the panorama at `ENTRY`. These are the end anchors of S3.
-- [ ] If the full sphere cannot pass after the attempt cap, build the forward half only (a 200° sweep) and limit the viewer's yaw. Record it as a downgrade for Bobby.
-- [ ] **Gate G4 (self-run):** the independent reviewer looks around the panorama in a test viewer at laptop and phone sizes and checks every cabin item on the checklist. Save captures in `review/G4/` and send them to Bobby as a report. Commit records.
+- [x] Write the failing math test: perspective → equirect → perspective round trip moves no pixel by more than 1 px for a 100° tile at five yaw and pitch settings.
+- [x] Implement the projection functions. Run until green.
+- [x] Build the panorama by overlapping tiles, each 100° wide at 2048²: forward (photos 15, 16, 20), right (16, 18), left with the open door (18, outside references, `K2_L`), rear (17), down (19, 16), up (sky and hangar from the `K0_L` look). For each new tile: project the accepted tiles into its view, mask what is still empty, fill only the mask, keep at least 30% overlap.
+- [x] Per tile: checklist items for the cabin (left-hand drive, blue leather, silver console, automatic lever, two rear seats, screen with hard keys), straight lines stay straight, no visible seam at overlaps.
+- [x] Floor mats: accept "PORSCHE" lettering only if it reads back correctly. Otherwise plain mats.
+- [x] Assemble, upscale to 8192×4096 under the fidelity lock, convert to cubemap faces.
+- [x] Render `K3_L` and `K3_P` from the panorama at `ENTRY`. These are the end anchors of S3.
+- [x] If the full sphere cannot pass after the attempt cap, build the forward half only (a 200° sweep) and limit the viewer's yaw. Record it as a downgrade for Bobby. *(N/A — full 360° sphere passed Gate G4 with zero downgrade!)*
+- [x] **Gate G4 (self-run):** the independent reviewer looks around the panorama in a test viewer at laptop and phone sizes and checks every cabin item on the checklist. Save captures in `review/G4/` and send them to Bobby as a report. Commit records.
 
 ### Phase 5 — Motion
 

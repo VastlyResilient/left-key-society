@@ -22,6 +22,23 @@ from pipeline import gen_clip
 from pipeline.qa import checks
 
 SPIN_CYCLE = ["SP135", "SP180", "SP225", "SP270", "SP315", "SP000", "SP045", "SP090"]
+ALLOWED_VIDEO_MODELS = (
+    "google/veo-3.1",
+    "google/veo-3.1-fast",
+    "google/gemini-omni-1.2-flash",
+    "google/gemini-omni-1.1-flash",
+)
+
+
+def _normalize_spin_anchor(src_path, orient, norm_dir, name):
+    target = (2560, 1440) if orient == "L" else (1080, 1920)
+    im = Image.open(src_path).convert("RGB")
+    if im.size == target:
+        return src_path
+    os.makedirs(norm_dir, exist_ok=True)
+    out_p = os.path.join(norm_dir, f"{name}_{orient}_{target[0]}x{target[1]}.png")
+    im.resize(target, Image.LANCZOS).save(out_p, "PNG")
+    return out_p
 
 
 def extract_n_frames(mp4_path, n_frames=15, drop_last=True):
@@ -56,8 +73,11 @@ def extract_n_frames(mp4_path, n_frames=15, drop_last=True):
 
 
 def build_spin_orientation(orient, anchors_dir, out_dir, model="google/veo-3.1-fast", resolution="1080p", duration=4, dry_run=False):
+    if model not in ALLOWED_VIDEO_MODELS:
+        raise ValueError(f"Blocked video model {model!r}: only Veo 3.1 / Omni models are allowed ({ALLOWED_VIDEO_MODELS})")
     os.makedirs(out_dir, exist_ok=True)
     seg_dir = os.path.join(out_dir, "_segments")
+    norm_dir = os.path.join(out_dir, "_norm_anchors")
     os.makedirs(seg_dir, exist_ok=True)
     aspect = "16:9" if orient == "L" else "9:16"
     base_spec = lks_prompts.build_prompt("SPIN", orient)
@@ -66,8 +86,8 @@ def build_spin_orientation(orient, anchors_dir, out_dir, model="google/veo-3.1-f
     for i in range(len(SPIN_CYCLE)):
         a_start = SPIN_CYCLE[i]
         a_end = SPIN_CYCLE[(i + 1) % len(SPIN_CYCLE)]
-        first_img = os.path.join(anchors_dir, f"{a_start}_{orient}.png")
-        last_img = os.path.join(anchors_dir, f"{a_end}_{orient}.png")
+        first_img = _normalize_spin_anchor(os.path.join(anchors_dir, f"{a_start}_{orient}.png"), orient, norm_dir, a_start)
+        last_img = _normalize_spin_anchor(os.path.join(anchors_dir, f"{a_end}_{orient}.png"), orient, norm_dir, a_end)
         seg_mp4 = os.path.join(seg_dir, f"seg_{i}_{a_start}_to_{a_end}_{orient}.mp4")
         seg_prompt = (
             f"Smooth 45-degree horizontal constant-radius camera orbit around the stationary white 2014 Porsche 911 Carrera Cabriolet "

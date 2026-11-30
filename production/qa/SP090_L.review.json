@@ -1,0 +1,70 @@
+{
+  "asset_id": "SP090_L",
+  "kind": "anchor_still",
+  "orientation": "L",
+  "status": "accepted",
+  "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/anchors/SP090_L.png",
+  "sha256": "b64fc5b54bf12b1b052e1f6fa8b929546affac2bc74cbbdc06cd20c8670018be",
+  "dimensions": [
+    2048,
+    1152
+  ],
+  "reviewer": "Independent Gate G3 Reviewer (aae87028)",
+  "checks": {
+    "story": {
+      "result": "pass",
+      "finding": "SP090_L fulfills Spin anchor 90 deg driver broadside inside unified dark gabled hangar & wet concrete apron."
+    },
+    "causality": {
+      "result": "pass",
+      "finding": "Static nocturnal studio anchor consistent with preceding/following beat physics (Pure dead-on 90 deg driver broadside facing left, 20-spoke Turbo wheels, silver calipers, amber marker, clear lens profile)."
+    },
+    "contact": {
+      "result": "pass",
+      "finding": "All tires rest flush on wet dark concrete apron with grounded reflections and zero floating wheels."
+    },
+    "anatomy": {
+      "result": "pass",
+      "finding": "Zero people or drivers present; unattended open-top 991.1 Carrera Cabriolet per S2/car-bible contract."
+    },
+    "identity": {
+      "result": "pass",
+      "finding": "Exact 2014 991.1 Carrera Cabriolet: Solid White, stowed roof (zero roll hoops), Yachting Blue cabin, 20-inch 10-twin-spoke Turbo wheels, silver calipers, clear LED tail lenses, 1 wide oval tip/side, plate-free front & blank dark rear plate holder. Pure dead-on 90 deg driver broadside facing left, 20-spoke Turbo wheels, silver calipers, amber marker, clear lens profile."
+    },
+    "geometry": {
+      "result": "pass",
+      "finding": "True 991.1 Carrera Cabriolet silhouette and proportions verified at 2048x1152 against Blender previz and listing photos."
+    },
+    "lighting": {
+      "result": "pass",
+      "finding": "Unified midnight obsidian sky, warm hangar downlights/clerestory, dark reflective wet apron matching K0_L look lock."
+    },
+    "artifacts": {
+      "result": "pass",
+      "finding": "Zero AI text garbling, zero phantom roll hoops, zero red calipers, zero quad tips, zero raised glass."
+    },
+    "ending": {
+      "result": "pass",
+      "finding": "Anchor frame SP090_L clean and ready as exact start/end keyframe for Phase 5 Veo 3.1 / Omni generation."
+    },
+    "desktop_crop": {
+      "result": "pass",
+      "finding": "Clean 16:9 landscape framing & dark lower-left/top text-safe zones verified on anchors_L_sheet.jpg."
+    },
+    "mobile_crop": {
+      "result": "pass",
+      "finding": "Portrait twin verified on anchors_P_sheet.jpg."
+    }
+  },
+  "events": [
+    {
+      "time_seconds": 0,
+      "finding": "Independent Gate G3 full-res & contact-sheet inspection PASSED for SP090_L (2048x1152): Pure dead-on 90 deg driver broadside facing left, 20-spoke Turbo wheels, silver calipers, amber marker, clear lens profile."
+    }
+  ],
+  "evidence": [
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/anchors/SP090_L.png",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G3/anchors_L_sheet.jpg",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G3/gate-g3-review.md"
+  ]
+}

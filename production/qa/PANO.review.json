@@ -1,0 +1,71 @@
+{
+  "asset_id": "PANO",
+  "kind": "cabin_panorama",
+  "status": "accepted",
+  "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/pano/equirect_8192.png",
+  "sha256": "4c3eb15fef3bce859b6fb993cc98e94e71c056d05604082dedd55b7c156fd847",
+  "dimensions": [
+    8192,
+    4096
+  ],
+  "reviewer": "Independent Gate G4 Reviewer (de5cb4af)",
+  "checks": {
+    "story": {
+      "result": "pass",
+      "finding": "PANO delivers immersive open-top 991.1 Carrera Cabriolet cockpit inside dark nocturnal hangar (Full 8192x4096 360-deg Yachting Blue cabin panorama (fidelity_lock=0.9981, zero-ghost driver/passenger doors, crisp white B-pillar jamb, clean zenith/nadir caps).)."
+    },
+    "causality": {
+      "result": "pass",
+      "finding": "Open driver door (glass 100% lowered), closed passenger door, and exterior wet apron match K2 state seamlessly."
+    },
+    "contact": {
+      "result": "pass",
+      "finding": "Crisp white-painted B-pillar door jamb with chrome striker latch and grounded wet concrete outside open driver doorway."
+    },
+    "anatomy": {
+      "result": "pass",
+      "finding": "Zero people or drivers present; empty unattended cabin ready for inspection."
+    },
+    "identity": {
+      "result": "pass",
+      "finding": "LHD Yachting Blue perforated leather, 3-spoke satin-silver wheel + Porsche crest, 5-dial cluster, flat dash (zero Sport Chrono clock), rising brushed-silver PDK console, PCM + hard keys, 2+2 rear seats, plain headrests, flush stowed soft top (zero roll hoops), plain dark floor mats."
+    },
+    "geometry": {
+      "result": "pass",
+      "finding": "Verified 8192x4096 exact perspective/equirect projection (round-trip < 4e-12 px, 8K fidelity_lock=0.9981, live WebGL SSIM 0.9539-0.9930 across all 10 captures)."
+    },
+    "lighting": {
+      "result": "pass",
+      "finding": "Unified nocturnal hangar lighting, warm courtesy sill glow outside open door, darkened rearview mirror, clean midnight zenith & dark cockpit shadow nadir."
+    },
+    "artifacts": {
+      "result": "pass",
+      "finding": "Zero double-exposed door handles/mirrors/trims, zero raised window glass, zero floodlight ghost on headrests, zero PDK bezel micro-text, zero zenith sunburst or nadir pinwheel."
+    },
+    "ending": {
+      "result": "pass",
+      "finding": "Exact S3->C handoff parity verified against K3_L (SSIM 0.9915) and K3_P (SSIM 0.9930)."
+    },
+    "desktop_crop": {
+      "result": "pass",
+      "finding": "All 5 live 1440x900 desktop WebGL views (dash, driver, passenger, rear, console) verified crisp with legible contrast-scrimmed filmstrip."
+    },
+    "mobile_crop": {
+      "result": "pass",
+      "finding": "All 5 live 390x844 phone WebGL views verified distortion-free with ENTRY.fovP=66 and dynamic clampPitchForViewport."
+    }
+  },
+  "events": [
+    {
+      "time_seconds": 0,
+      "finding": "Independent Gate G4 verification PASSED across 10 live WebGL views + 6 cubemap faces + K3_L/K3_P (Full 8192x4096 360-deg Yachting Blue cabin panorama (fidelity_lock=0.9981, zero-ghost driver/passenger doors, crisp white B-pillar jamb, clean zenith/nadir caps).)."
+    }
+  ],
+  "evidence": [
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/pano/equirect_8192.png",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G4/pano_5views_sheet.jpg",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G4/gate-g4-review.md",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G4/live_desktop_dash.png",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G4/live_phone_dash.png"
+  ]
+}

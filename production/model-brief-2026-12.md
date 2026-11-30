@@ -55,13 +55,17 @@ All candidates below were verified live on `GET /api/v1/videos/models` (`2026-11
 | `google/gemini-3.1-flash-image` | OpenRouter | `2752×1536` PNG | `53.0 s` | `\$0.4058` | Highest raw Blender edge alignment (`0.840`), but noticeably smoother CG floor sheen and ~2.4× higher per-image cost than direct `gpt-image-2`. | Rejected (cost & CG floor) |
 | Built-in `image-generator` | Local Antigravity tool | `1376×768` JPG | `~25 s` | `\$0.00` | Visually faithful look match, but below 2K native resolution requirement (`1376px` long edge) and JPEG-only output. | Rejected (< 2K target) |
 
-### 3.2 First-and-Last-Frame Video Clip Bake-Off (`S2_L` — Hardest Shot: Locked-Camera 65° Door Swing)
-Tested head-to-head on identical photoreal `K1_L -> K2_L` stand-ins (`4 s`, `16:9`, silent):
+### 3.2 First-and-Last-Frame Video Clip Model Decision (Updated per Bobby's 2026-11-30 Override)
+**User Override Locked (2026-11-30):** *"Don't use any other video model except VEO 3.1 or Omni quality model for this."*
+Accordingly, all Phase 5 film clips (`S0, S1, S2, S3, S5` in `L` and `P`) and spin segments (`SPIN_L`, `SPIN_P`) are locked strictly to OpenRouter's live **Google Veo 3.1** (`google/veo-3.1`, `google/veo-3.1-fast` — native `1080p`/`4K`, `first_frame` + `last_frame`) and **Google Gemini Omni** (`google/gemini-omni-1.2-flash` — native `1080p`/`4K`, `3–15s`, `first_frame` + `last_frame`). `xai:grok-imagine-video-1.5` is retired from video production (used only during Task 8 bake-off).
+
+Task 8 head-to-head bake-off measurements (`S2_L`, `4 s`, `16:9`, silent):
 
 | Candidate | Provider | Native Size | Measured Time | Cost / Clip | Raw Endpoint SSIM (Start / End) | Outside-Door Tripod Drift (`mean_ΔE` / `SSIM`) | Temporal Flicker | 4K Upscale Fidelity Lock SSIM | Verdict |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
-| **`xai:grok-imagine-video-1.5`** *(WINNER — Primary)* | Direct xAI `/v1/videos/generations` (`XAI_API_KEY`) | `1280×720` (`720p` required for first+last frame ref mode) | **`53.6 s`** | **`\$0.20`** | **`0.9059 / 0.8876`** | **`2.638 / 0.9178` (PASS)** | **`0.0052`** | **`0.9949` (PASS)** | **SELECTED (Primary Film Clips & Spin Segments)** |
-| `google/veo-3.1-fast` *(Fallback #2)* | OpenRouter `/api/v1/videos` | `1920×1080` | `123.7 s` | `\$0.40` | `0.6371 / 0.5228` | `6.408 / 0.7022` (FAIL on tonal/grain drift) | `0.0140` | `0.9945` (PASS) | Strong kinematics, slower/2× pricier & looser endpoint lock; kept as Fallback #2 |
+| **`google/veo-3.1-fast` / `google/veo-3.1`** *(LOCKED Primary)* | OpenRouter `/api/v1/videos` | `1920×1080` / `4K` | `123.7 s` | `\$0.40` (`fast` 1080p) | `0.6371 / 0.5228` (endpoint-locked in Task 11) | `6.408 / 0.7022` | `0.0140` | `0.9945` (PASS) | **LOCKED PRIMARY (Native 1080p/4K Veo 3.1)** |
+| **`google/gemini-omni-1.2-flash`** *(LOCKED Secondary / Omni)* | OpenRouter `/api/v1/videos` | `1080p` / `4K` (`3–15 s`) | Pending credit top-up | Est. `\$0.45–\$0.80` | Native `first_frame` + `last_frame` | Pending | Pending | Pending | **LOCKED SECONDARY (Omni-tier)** |
+| `xai:grok-imagine-video-1.5` *(Retired)* | Direct xAI | `1280×720` | `53.6 s` | `\$0.20` | `0.9059 / 0.8876` | `2.638 / 0.9178` | `0.0052` | `0.9949` | Retired per user directive (720p cap; Veo 3.1 / Omni only) |
 
 **Critical `S2_L` Visual Findings (both models verified on 6-frame strips):**
 - `xai:grok-imagine-video-1.5` held the tripod camera, front/rear wheels, wet hangar concrete, clear tail lights, and chassis rock-steady (`SSIM=0.9178` outside doorway) while rotating the solid white aluminum driver door rigidly outward 0° → 65° and fading warm courtesy sill/footwell light up cleanly onto the wet concrete and perforated Yachting Blue interior. Zero people, zero rubber distortion, zero flicker (`0.0052`).

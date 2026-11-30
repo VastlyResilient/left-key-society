@@ -33,7 +33,7 @@ test('cabin plateau activates panorama, horizontal drag rotates yaw, filmstrip u
   await page.locator('[data-pano-view="rear"]').click();
   await page.waitForTimeout(200);
   const rearState = await page.evaluate(() => window.__LKS.getPanoState());
-  expect(Math.abs(rearState.targetYaw - 176)).toBeLessThan(2);
+  expect(Math.abs(rearState.targetYaw - 180)).toBeLessThan(2);
 
   // Scrolling past p=0.62 hides pano and eases back toward ENTRY
   await scrollToP(page, 0.68);

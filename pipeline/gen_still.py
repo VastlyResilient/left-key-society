@@ -108,6 +108,92 @@ def generate_still(
 ):
     est = EST_COST_PER_IMAGE.get(model, 0.17)
 
+    # Direct xAI Images Edits API (`xai:grok-imagine-image-2.0` -> POST https://api.x.ai/v1/images/edits)
+    if model.startswith("xai:"):
+        import io
+        import urllib.error
+        xai_model = model.split(":", 1)[1]
+        valid_refs = [(lbl, p) for lbl, p in ref_images if p and os.path.exists(p)][:5]
+        ref_legend = "\n".join(f"Reference {idx+1} (<IMAGE_{idx}>): {lbl}" for idx, (lbl, _) in enumerate(valid_refs))
+        full_prompt = (f"REFERENCE IMAGES:\n{ref_legend}\n\n" + prompt) if ref_legend else prompt
+        xai_payload = {
+            "model": xai_model,
+            "prompt": full_prompt,
+            "aspect_ratio": aspect,
+            "resolution": "2k" if str(image_size).lower() == "2k" else "1k",
+            "response_format": "b64_json",
+        }
+        if len(valid_refs) == 1:
+            xai_payload["image"] = {"url": _img_to_data_url(valid_refs[0][1]), "type": "image_url"}
+        elif len(valid_refs) > 1:
+            xai_payload["images"] = [{"url": _img_to_data_url(p), "type": "image_url"} for _, p in valid_refs]
+
+        if dry_run:
+            summary = {
+                "provider": "xai-direct",
+                "model": xai_model,
+                "aspect_ratio": aspect,
+                "resolution": xai_payload["resolution"],
+                "num_ref_images": len(valid_refs),
+                "est_usd": est,
+                "out_path": out_path,
+            }
+            print("DRY RUN (xai still) — not submitted, no spend:")
+            print(json.dumps(summary, indent=2))
+            return {"dry_run": True, "est_usd": est}
+
+        t0 = time.time()
+        key = _get_env_key("XAI_API_KEY")
+        data = None
+        for attempt in range(4):
+            req = urllib.request.Request(
+                "https://api.x.ai/v1/images/edits" if valid_refs else "https://api.x.ai/v1/images/generations",
+                data=json.dumps(xai_payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "left-key-society-pipeline/1.0",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=240, context=_ssl_ctx()) as resp:
+                    data = json.load(resp)
+                break
+            except urllib.error.HTTPError as he:
+                body_err = he.read().decode("utf-8", "ignore")
+                if he.code in (429, 500, 502, 503) and attempt < 3:
+                    wait_s = 15 * (attempt + 1)
+                    print(f"[gen_still xAI] HTTP {he.code} on {task_label}, retrying in {wait_s}s: {body_err[:200]}", flush=True)
+                    time.sleep(wait_s)
+                    continue
+                raise RuntimeError(f"xAI image HTTP {he.code}: {body_err[:400]}")
+
+        elapsed = round(time.time() - t0, 2)
+        item = (data.get("data") or [{}])[0]
+        if item.get("b64_json"):
+            raw = base64.b64decode(item["b64_json"])
+        elif item.get("url"):
+            req2 = urllib.request.Request(item["url"], headers={"User-Agent": "left-key-society-pipeline/1.0"})
+            with urllib.request.urlopen(req2, timeout=120, context=_ssl_ctx()) as r2:
+                raw = r2.read()
+        else:
+            raise RuntimeError(f"xAI returned no image: {json.dumps(data)[:500]}")
+
+        os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
+        im.save(out_path, format="PNG")
+        append_spend_row(task_label, model, est, est, "generated", f"xai_direct {im.size[0]}x{im.size[1]} {elapsed}s")
+        print(f"[gen_still xAI OK] {out_path} ({im.size[0]}x{im.size[1]}) est=${est:.4f} in {elapsed}s", flush=True)
+        return {
+            "out_path": out_path,
+            "width": im.size[0],
+            "height": im.size[1],
+            "elapsed_sec": elapsed,
+            "cost_usd": est,
+            "id": data.get("created", "xai"),
+        }
+
     # Direct OpenAI Images Edits API (`openai:gpt-image-2` -> POST https://api.openai.com/v1/images/edits)
     if model.startswith("openai:"):
         import io
@@ -155,14 +241,26 @@ def generate_still(
             ("output_format", "png"),
         ]
         body, ctype = _multipart_body(fields, files)
-        req = urllib.request.Request(
-            "https://api.openai.com/v1/images/edits",
-            data=body,
-            headers={"Authorization": f"Bearer {key}", "Content-Type": ctype},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=240, context=_ssl_ctx()) as resp:
-            data = json.load(resp)
+        import urllib.error
+        data = None
+        for attempt in range(5):
+            req = urllib.request.Request(
+                "https://api.openai.com/v1/images/edits",
+                data=body,
+                headers={"Authorization": f"Bearer {key}", "Content-Type": ctype},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=240, context=_ssl_ctx()) as resp:
+                    data = json.load(resp)
+                break
+            except urllib.error.HTTPError as he:
+                if he.code in (429, 500, 502, 503) and attempt < 4:
+                    wait_s = 25 * (attempt + 1)
+                    print(f"[gen_still OpenAI] HTTP {he.code} on {task_label}, retrying in {wait_s}s (attempt {attempt+1}/5)...", flush=True)
+                    time.sleep(wait_s)
+                    continue
+                raise
 
         elapsed = round(time.time() - t0, 2)
         item = (data.get("data") or [{}])[0]

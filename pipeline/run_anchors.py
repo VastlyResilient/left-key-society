@@ -56,6 +56,22 @@ def make_contact_sheet(items, out_path, cols=3, thumb_w=640):
     return out_path
 
 
+AZIMUTH_DESC = {
+    "K0":    "wide establishing front-left three-quarter view (~40 deg off nose), car compact (~30% frame width) facing camera-left",
+    "K0b":   "medium front-left three-quarter view (~40 deg off nose), car facing camera-left",
+    "K1":    "close driver-side flank view (~105 deg, nose pointing camera-left, rear quarter visible camera-right), driver door CLOSED",
+    "K2":    "identical locked driver-side flank view (~105 deg) as K1, driver door OPEN 65 degrees",
+    "SP000": "DEAD-ON STRAIGHT FRONT SYMMETRICAL VIEW (0 degrees — headlights left and right symmetrical, nose pointing straight at the camera, Porsche hood crest centered, zero side profile, clean blank plate-free front bumper!)",
+    "SP045": "front-left (driver-side) three-quarter view (45 degrees — nose pointing front-left)",
+    "SP090": "pure dead-on driver-side profile (90 degrees — nose pointing directly camera-left, tail pointing directly camera-right)",
+    "SP135": "rear-left (driver-side) three-quarter view (135 degrees — tail pointing rear-right, driver flank visible left)",
+    "SP180": "DEAD-ON STRAIGHT REAR SYMMETRICAL VIEW (180 degrees — tail facing straight at camera, clear LED tail lights symmetrical left & right, horizontal slatted rear engine lid centered, strictly ONE wide oval exhaust tip left and ONE wide oval exhaust tip right, plain blank dark plate recess, crisp chrome PORSCHE / 911 Carrera badge!)",
+    "SP225": "REAR-RIGHT (PASSENGER-SIDE) THREE-QUARTER VIEW (225 degrees — tail pointing camera-left, passenger flank visible camera-right, nose pointing away right; clear LED tail lights, horizontal slatted lid, two oval exhaust tips, Yachting Blue interior & left-side steering wheel visible from right rear!)",
+    "SP270": "PURE DEAD-ON PASSENGER-SIDE PROFILE (270 degrees — nose pointing directly camera-RIGHT, tail pointing directly camera-LEFT! Mirror-opposite heading of SP090, strictly left-hand drive cockpit with steering wheel on the far driver side!)",
+    "SP315": "FRONT-RIGHT (PASSENGER-SIDE) THREE-QUARTER VIEW (315 degrees — nose pointing front-RIGHT, passenger flank visible camera-left, clean blank front bumper, amber front side marker, left-hand drive steering wheel on the far driver side!)",
+}
+
+
 def build_anchor_refs_and_prompt(anchor_id, orientation, look_l_path=None, k1_path=None, l_twin_path=None):
     spec = P.build_prompt(anchor_id, orientation)
     control_previz = os.path.join(PASSES_DIR, f"{anchor_id}_{orientation}_previz.png")
@@ -63,30 +79,40 @@ def build_anchor_refs_and_prompt(anchor_id, orientation, look_l_path=None, k1_pa
     extra = ""
 
     if anchor_id == "K2" and k1_path and os.path.exists(k1_path):
-        refs.append((f"Reference 1 — Approved {anchor_id.replace('K2','K1')}_{orientation} closed-door base frame (KEEP PIXEL-LOCKED OUTSIDE THE DRIVER DOOR!)", k1_path))
-        refs.append((f"Reference 2 — Blender {anchor_id}_{orientation} open-door angle guide (65 deg outward swing; ignore proxy beltline bar and place white side mirror rigidly ON the open door)", control_previz))
+        # Strictly edit <IMAGE_0> (approved K1) in-place WITHOUT passing mismatched-scale Blender previz so chassis/wheels/hangar stay PIXEL-LOCKED!
+        refs.append((f"<IMAGE_0> — Approved K1_{orientation} closed-door photograph (EXACT PIXEL-LOCKED BASE FRAME: keep camera, scale, car position, front/rear wheels, tail, hangar walls, and wet concrete 100% IDENTICAL to <IMAGE_0> everywhere outside the driver door!)", k1_path))
+        refs.append(("<IMAGE_1> — Wilberto real cabin photo-16.jpg (match exact Yachting Blue perforated leather seats, Yachting Blue 3-spoke wheel with wide satin-silver spokes, brushed silver PDK console)", os.path.join(ROOT, "production", "refs", "listing", "photo-16.jpg")))
+        refs.append(("<IMAGE_2> — Wilberto real cabin photo-18.jpg (match exact Yachting Blue leather inner door card with silver BOSE grille & seat bolster)", os.path.join(ROOT, "production", "refs", "listing", "photo-18.jpg")))
         extra = (
-            "STRICT PIXEL-LOCKED IN-PLACE EDIT OF REFERENCE 1: Keep camera, car body, front/rear wheels, single wide oval exhaust tip, background steel hangar walls, "
-            "and wet concrete floor IDENTICAL to Reference 1 everywhere outside the driver door. Open ONLY the white driver door smoothly outward 65 degrees "
-            "on its front A-pillar hinge: bolt the white door-mounted wing mirror squarely onto the forward upper white outer skin of the swung-open door "
-            "(leaving the white front fender and A-pillar completely clean with zero mirror left on the body!), preserve the flush white exterior door handle on the trailing outer edge of the open door, "
-            "keep ZERO horizontal bar across the open frameless convertible doorway, and cast a subtle warm courtesy glow across the Yachting Blue leather inner door card (with satin-silver BOSE trim), "
-            "perforated Yachting Blue driver bucket seat, Yachting Blue steering wheel with satin-silver 3 spokes, brushed silver PDK console, and onto the wet dark concrete directly beneath the open sill.\n"
+            "STRICT IN-PLACE PIXEL-LOCKED EDIT OF <IMAGE_0> (DO NOT ZOOM, SHIFT, OR RECROP <IMAGE_0> BY EVEN 1 PIXEL!): "
+            "Keep the exact camera angle, car scale, tire positions, front/rear wheels, single oval exhaust tip, clear tail light, background hangar ribs, and wet concrete slabs 100% IDENTICAL to <IMAGE_0>. "
+            "Modify ONLY the driver door and cabin interior: swing the white aluminum driver door smoothly outward 65 degrees toward the camera on its front A-pillar hinge. "
+            "CRITICAL DOOR DETAILS: (1) The frameless side window glass is COMPLETELY ROLLED DOWN INSIDE THE DOOR — ZERO glass panel sticking up above the open door top edge! "
+            "(2) The white side mirror stays bolted squarely onto the forward upper white outer skin of the swung-open door (completely clean white fender and clean A-pillar with zero mirror left behind!). "
+            "(3) Keep the flush white exterior door handle visible on the open door outer skin. "
+            "(4) Illuminate the open Yachting Blue perforated leather driver seat, Yachting Blue 3-spoke steering wheel with satin-silver spokes, brushed silver PDK console, and blue inner door card with subtle warm courtesy light that casts a gentle warm puddle glow directly onto the wet dark concrete beneath the open door sill.\n"
         )
-    else:
-        refs.append((f"Reference 1 — Blender exact camera angle, framing, and scale control render for {anchor_id}_{orientation} (LOCK THIS EXACT ANGLE, HORIZON, AND ORIENTATION!)", control_previz))
-        if orientation == "P" and l_twin_path and os.path.exists(l_twin_path):
-            refs.append((f"Reference 2 — Approved Landscape twin {anchor_id}_L (match exact paint, reflections, wheels, hangar steel walls, warm floodlight colour and wet concrete texture in a dedicated 9:16 portrait composition)", l_twin_path))
-        elif look_l_path and os.path.exists(look_l_path):
-            refs.append(("Reference 2 — Approved Master Look Anchor K0_L (match exact nocturnal airfield hangar steel walls, warm overhead floodlights, mist, wet concrete reflections, and glossy Solid White paint)", look_l_path))
+        return extra + spec["prompt"], refs
 
-    # Add up to 2 leading roof-down listing photos (plus photo-11 for SP180/SP135/SP225 rear emblem/clear lens clarity!)
+    refs.append((f"<IMAGE_0> — EXACT CAMERA ANGLE, HEADING & SCALE BLUEPRINT for {anchor_id}_{orientation}: {AZIMUTH_DESC.get(anchor_id, '')}. YOU MUST FOLLOW <IMAGE_0>'s EXACT CAR ORIENTATION AND CAMERA VIEWPOINT!", control_previz))
+    if orientation == "P" and l_twin_path and os.path.exists(l_twin_path):
+        refs.append((f"<IMAGE_1> — Approved Landscape twin {anchor_id}_L (match this exact car angle, paint, wheels, reflections, hangar walls, and warm floodlight colour in a dedicated 9:16 portrait frame with tall dark hangar above and wet concrete apron below — NEVER crop the car width!)", l_twin_path))
+    elif look_l_path and os.path.exists(look_l_path):
+        refs.append(("<IMAGE_1> — Approved Master Lighting & Environment Look K0_L (COPY ONLY the nocturnal steel hangar materials, warm overhead floodlights, mist, wet concrete texture, and white clearcoat lighting — DO NOT copy K0_L's camera angle; strictly obey <IMAGE_0>'s camera angle!)", look_l_path))
+
+    extra += f"MANDATORY CAMERA HEADING ({anchor_id}_{orientation}): {AZIMUTH_DESC.get(anchor_id, '')}. Match <IMAGE_0>'s exact car direction and camera azimuth!\n"
+    if anchor_id == "K0b":
+        extra += "CONTINUITY LOCK WITH K0_L: Push closer along the exact same concrete expansion-joint layout and calm dark lower-left wet apron & calm dark top sky band from <IMAGE_1> (K0_L) with zero bright floodlight glare in the lower-left typography zone or top 11% nav band.\n"
+    if anchor_id in ("K1", "SP135", "SP180", "SP225"):
+        extra += "EXHAUST & TAIL LOCK: Strictly ONE single wide brushed-steel oval exhaust tip on the left rear and ONE single wide brushed-steel oval exhaust tip on the right rear (base 991.1 Carrera — two oval tips total, never twin round tips per side), separate CLEAR silver/white LED tail-light lenses, horizontal slatted rear engine lid, plain blank dark rear plate recess.\n"
+
+    # Add up to 2 leading roof-down listing photos (plus photo-11 for rear angles!)
     for n, p in zip(spec["ref_names"][:2], spec["refs"][:2]):
-        refs.append((f"Wilberto real 2014 Porsche 911 Carrera Cabriolet listing photo ({n}) — match exact car details", p))
+        refs.append((f"Wilberto real 2014 Porsche 911 Carrera Cabriolet listing photo ({n}) — match exact car trim details", p))
     if anchor_id in ("SP180", "SP135", "SP225"):
         p11 = os.path.join(ROOT, "production", "refs", "listing", "photo-11.jpg")
         if os.path.exists(p11) and all(x[1] != p11 for x in refs):
-            refs.append(("Wilberto real rear detail photo-11.jpg (match exact clear LED tail lenses, two oval exhaust tips, horizontal slatted decklid, and crisp chrome PORSCHE / 911 Carrera badge spacing; keep roof STOWED DOWN and plate recess BLANK!)", p11))
+            refs.append(("Wilberto real rear detail photo-11.jpg (exact clear LED tail lenses, two oval exhaust tips, horizontal slatted lid, chrome PORSCHE / 911 Carrera badge spacing; keep roof STOWED DOWN and plate recess BLANK!)", p11))
 
     return extra + spec["prompt"], refs
 

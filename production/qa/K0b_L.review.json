@@ -1,0 +1,70 @@
+{
+  "asset_id": "K0b_L",
+  "kind": "anchor_still",
+  "orientation": "L",
+  "status": "accepted",
+  "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/anchors/K0b_L.png",
+  "sha256": "98c80c4884f6f43c5a3d8268f382b7c39e59f6e6519379124c89bfd37d2ff36b",
+  "dimensions": [
+    2816,
+    1584
+  ],
+  "reviewer": "Independent Gate G3 Reviewer (aae87028)",
+  "checks": {
+    "story": {
+      "result": "pass",
+      "finding": "K0b_L fulfills End of S0 slow push at ~42 deg front-left inside unified dark gabled hangar & wet concrete apron."
+    },
+    "causality": {
+      "result": "pass",
+      "finding": "Static nocturnal studio anchor consistent with preceding/following beat physics (Flush navy tonneau behind two Yachting Blue headrests, zero roll hoops, calm headlamps, silver calipers)."
+    },
+    "contact": {
+      "result": "pass",
+      "finding": "All tires rest flush on wet dark concrete apron with grounded reflections and zero floating wheels."
+    },
+    "anatomy": {
+      "result": "pass",
+      "finding": "Zero people or drivers present; unattended open-top 991.1 Carrera Cabriolet per S2/car-bible contract."
+    },
+    "identity": {
+      "result": "pass",
+      "finding": "Exact 2014 991.1 Carrera Cabriolet: Solid White, stowed roof (zero roll hoops), Yachting Blue cabin, 20-inch 10-twin-spoke Turbo wheels, silver calipers, clear LED tail lenses, 1 wide oval tip/side, plate-free front & blank dark rear plate holder. Flush navy tonneau behind two Yachting Blue headrests, zero roll hoops, calm headlamps, silver calipers."
+    },
+    "geometry": {
+      "result": "pass",
+      "finding": "True 991.1 Carrera Cabriolet silhouette and proportions verified at 2816x1584 against Blender previz and listing photos."
+    },
+    "lighting": {
+      "result": "pass",
+      "finding": "Unified midnight obsidian sky, warm hangar downlights/clerestory, dark reflective wet apron matching K0_L look lock."
+    },
+    "artifacts": {
+      "result": "pass",
+      "finding": "Zero AI text garbling, zero phantom roll hoops, zero red calipers, zero quad tips, zero raised glass."
+    },
+    "ending": {
+      "result": "pass",
+      "finding": "Anchor frame K0b_L clean and ready as exact start/end keyframe for Phase 5 Veo 3.1 / Omni generation."
+    },
+    "desktop_crop": {
+      "result": "pass",
+      "finding": "Clean 16:9 landscape framing & dark lower-left/top text-safe zones verified on anchors_L_sheet.jpg."
+    },
+    "mobile_crop": {
+      "result": "pass",
+      "finding": "Portrait twin verified on anchors_P_sheet.jpg."
+    }
+  },
+  "events": [
+    {
+      "time_seconds": 0,
+      "finding": "Independent Gate G3 full-res & contact-sheet inspection PASSED for K0b_L (2816x1584): Flush navy tonneau behind two Yachting Blue headrests, zero roll hoops, calm headlamps, silver calipers."
+    }
+  ],
+  "evidence": [
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/anchors/K0b_L.png",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G3/anchors_L_sheet.jpg",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/G3/gate-g3-review.md"
+  ]
+}

@@ -7,17 +7,17 @@
  */
 export const ENTRY = Object.freeze({
   yaw: 0.0,
-  pitch: -7.0,
-  fovL: 68.0,
-  fovP: 82.0,
+  pitch: -10.0,
+  fovL: 92.0,
+  fovP: 66.0,
 });
 
 export const VIEWS = Object.freeze({
-  dash:      { yaw: -6.0,   pitch: -8.0 },
-  driver:    { yaw: -58.0,  pitch: -10.0 },
-  passenger: { yaw: 54.0,   pitch: -12.0 },
-  rear:      { yaw: 176.0,  pitch: -16.0 },
-  console:   { yaw: 4.0,    pitch: -36.0 },
+  dash:      { yaw: 0.0,    pitch: -10.0 },
+  driver:    { yaw: -46.0,  pitch: -10.0 },
+  passenger: { yaw: 46.0,   pitch: -10.0 },
+  rear:      { yaw: 180.0,  pitch: -8.0 },
+  console:   { yaw: 0.0,    pitch: -24.0 },
 });
 
 const wrapEl = () => document.querySelector('[data-pano-wrap]');
@@ -53,13 +53,14 @@ uniform float u_fov;
 uniform float u_aspect;
 const float PI = 3.14159265359;
 void main() {
-  float halfH = tan(radians(u_fov) * 0.5);
-  float halfW = halfH * u_aspect;
+  // Match pipeline/pano_build.py EXACTLY: horizontal FOV + right-handed +pitch = UP!
+  float halfW = tan(radians(u_fov) * 0.5);
+  float halfH = halfW / max(u_aspect, 0.2);
   vec2 ndc = v_uv * 2.0 - 1.0;
   vec3 dir = normalize(vec3(ndc.x * halfW, ndc.y * halfH, 1.0));
-  // Pitch around X
+  // Positive pitch tilts view UP (+Y)
   float cp = cos(radians(u_pitch)), sp = sin(radians(u_pitch));
-  dir = vec3(dir.x, dir.y * cp - dir.z * sp, dir.y * sp + dir.z * cp);
+  dir = vec3(dir.x, dir.y * cp + dir.z * sp, -dir.y * sp + dir.z * cp);
   // Yaw around Y
   float cy = cos(radians(u_yaw)), sy = sin(radians(u_yaw));
   dir = vec3(dir.x * cy + dir.z * sy, dir.y, -dir.x * sy + dir.z * cy);
@@ -158,9 +159,22 @@ function tick() {
   draw();
 }
 
+function clampPitchForViewport(pDeg) {
+  const canvas = canvasEl();
+  const w = Math.max(1, canvas ? canvas.clientWidth : window.innerWidth);
+  const h = Math.max(1, canvas ? canvas.clientHeight : window.innerHeight);
+  const aspect = w / h;
+  const hFov = aspect < 0.85 ? ENTRY.fovP : ENTRY.fovL;
+  const vFovDeg = (2 * Math.atan(Math.tan((hFov * Math.PI) / 360) / Math.max(aspect, 0.35)) * 180) / Math.PI;
+  const halfV = vFovDeg * 0.5;
+  const maxP = Math.max(6, Math.min(38, 62 - halfV));
+  const minP = Math.min(-12, Math.max(-38, -(66 - halfV)));
+  return Math.max(minP, Math.min(maxP, Number(pDeg) || 0));
+}
+
 export function lookAt(yawDeg, pitchDeg) {
   targetYaw = Number(yawDeg) || 0;
-  targetPitch = Math.max(-52, Math.min(48, Number(pitchDeg) || 0));
+  targetPitch = clampPitchForViewport(pitchDeg);
   if (active) draw();
 }
 
@@ -224,7 +238,7 @@ export function initPano(panoSrc = 'assets/pano/equirect.jpg') {
     }
     if (drag.lockedAxis === 'horiz') {
       targetYaw = drag.startYaw - dx * 0.24;
-      targetPitch = Math.max(-52, Math.min(48, drag.startPitch + dy * 0.16));
+      targetPitch = clampPitchForViewport(drag.startPitch + dy * 0.16);
     }
   });
   const endDrag = () => { drag = null; };

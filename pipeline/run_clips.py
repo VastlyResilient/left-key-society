@@ -123,13 +123,38 @@ def extract_and_lock_frames(mp4_path, first_anchor, last_anchor, out_frames_dir,
     }
 
 
+ALLOWED_VIDEO_MODELS = (
+    "google/veo-3.1",
+    "google/veo-3.1-fast",
+    "google/gemini-omni-1.2-flash",
+    "google/gemini-omni-1.1-flash",
+)
+
+
+def _normalize_anchor(src_path, orient, tag_name):
+    """Normalize start/end anchors to identical exact pixel dimensions (2560x1440 L, 1080x1920 P) before Veo/Omni."""
+    target = (2560, 1440) if orient == "L" else (1080, 1920)
+    im = Image.open(src_path).convert("RGB")
+    if im.size == target:
+        return src_path
+    norm_dir = os.path.join(CLIPS_DIR, "_norm_anchors")
+    os.makedirs(norm_dir, exist_ok=True)
+    out_p = os.path.join(norm_dir, f"{tag_name}_{orient}_{target[0]}x{target[1]}.png")
+    im.resize(target, Image.LANCZOS).save(out_p, "PNG")
+    return out_p
+
+
 def generate_and_score_clip(shot_id, orient, model, resolution="1080p", duration_override=None, out_tag=None):
+    if model not in ALLOWED_VIDEO_MODELS:
+        raise ValueError(f"Blocked video model {model!r}: only Veo 3.1 / Omni models are allowed ({ALLOWED_VIDEO_MODELS})")
     cfg = CLIP_SPEC[shot_id]
     spec = P.build_prompt(shot_id, orient)
-    first_p = os.path.join(ANCHORS_DIR, f"{cfg['first']}_{orient}.png")
-    last_p = os.path.join(ANCHORS_DIR, f"{cfg['last']}_{orient}.png")
-    assert os.path.exists(first_p), f"Missing first anchor: {first_p}"
-    assert os.path.exists(last_p), f"Missing last anchor: {last_p}"
+    first_raw = os.path.join(ANCHORS_DIR, f"{cfg['first']}_{orient}.png")
+    last_raw = os.path.join(ANCHORS_DIR, f"{cfg['last']}_{orient}.png")
+    assert os.path.exists(first_raw), f"Missing first anchor: {first_raw}"
+    assert os.path.exists(last_raw), f"Missing last anchor: {last_raw}"
+    first_p = _normalize_anchor(first_raw, orient, cfg["first"])
+    last_p = _normalize_anchor(last_raw, orient, cfg["last"])
 
     tag = out_tag or f"{shot_id}_{orient}"
     os.makedirs(CLIPS_DIR, exist_ok=True)

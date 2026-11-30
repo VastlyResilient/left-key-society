@@ -18,8 +18,8 @@ def _rotation_matrix(yaw_deg, pitch_deg):
     p = math.radians(pitch_deg)
     cy, sy = math.cos(y), math.sin(y)
     cp, sp = math.cos(p), math.sin(p)
-    # Match js/pano.js shader exactly: pitch around X, then yaw around Y
-    rx = np.array([[1.0, 0.0, 0.0], [0.0, cp, -sp], [0.0, sp, cp]], dtype=np.float64)
+    # Positive pitch tilts camera UP (+Y): rx @ [0, 0, 1] = [0, +sin(p), cos(p)]
+    rx = np.array([[1.0, 0.0, 0.0], [0.0, cp, sp], [0.0, -sp, cp]], dtype=np.float64)
     ry = np.array([[cy, 0.0, sy], [0.0, 1.0, 0.0], [-sy, 0.0, cy]], dtype=np.float64)
     return ry @ rx
 
