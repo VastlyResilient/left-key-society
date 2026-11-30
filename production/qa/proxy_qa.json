@@ -1,0 +1,76 @@
+{
+  "selected": {
+    "source_glb": "trellis_mv_md-s7.glb",
+    "out_glb": "/content/work_lks/car_proxy.glb",
+    "lattice_calibration": "none",
+    "ratios": {
+      "length_mm": 4491.0,
+      "width_mm": 1808.0,
+      "height_mm": 1299.0,
+      "wheelbase_mm": 2474.85,
+      "wheelbase_over_length": 0.55107,
+      "height_over_length": 0.28925,
+      "z_min_mm": 0.0
+    },
+    "iou_driver_photo06": 0.8591,
+    "iou_passenger_photo05": 0.8536,
+    "pass": true,
+    "score": 1.0563
+  },
+  "all_candidates": [
+    {
+      "source_glb": "lks_mv_md-s7.glb",
+      "out_glb": "/content/work_lks/car_proxy_cand0.glb",
+      "lattice_calibration": "piecewise_y_wheelbase_warp: raw_wb=1008.7mm -> target=2450.0mm",
+      "ratios": {
+        "length_mm": 4491.0,
+        "width_mm": 1808.0,
+        "height_mm": 1299.0,
+        "wheelbase_mm": 2088.51,
+        "wheelbase_over_length": 0.46504,
+        "height_over_length": 0.28925,
+        "z_min_mm": 0.0
+      },
+      "iou_driver_photo06": 0.7111,
+      "iou_passenger_photo05": 0.7382,
+      "pass": false,
+      "score": 0.7247
+    },
+    {
+      "source_glb": "lks_p01-s7.glb",
+      "out_glb": "/content/work_lks/car_proxy_cand1.glb",
+      "lattice_calibration": "none",
+      "ratios": {
+        "length_mm": 4491.0,
+        "width_mm": 1808.0,
+        "height_mm": 1299.0,
+        "wheelbase_mm": 2416.51,
+        "wheelbase_over_length": 0.53808,
+        "height_over_length": 0.28925,
+        "z_min_mm": 0.0
+      },
+      "iou_driver_photo06": 0.75,
+      "iou_passenger_photo05": 0.8473,
+      "pass": false,
+      "score": 0.7987
+    },
+    {
+      "source_glb": "trellis_mv_md-s7.glb",
+      "out_glb": "/content/work_lks/car_proxy.glb",
+      "lattice_calibration": "none",
+      "ratios": {
+        "length_mm": 4491.0,
+        "width_mm": 1808.0,
+        "height_mm": 1299.0,
+        "wheelbase_mm": 2474.85,
+        "wheelbase_over_length": 0.55107,
+        "height_over_length": 0.28925,
+        "z_min_mm": 0.0
+      },
+      "iou_driver_photo06": 0.8591,
+      "iou_passenger_photo05": 0.8536,
+      "pass": true,
+      "score": 1.0563
+    }
+  ]
+}

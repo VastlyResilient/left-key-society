@@ -302,13 +302,13 @@ left-key-society/
 **Files:** create `pipeline/trellis_proxy.py`, `pipeline/proxy_qa.py`, `pipeline/tests/test_proxy_qa.py`. Output `pipeline/work/proxy/car_proxy.glb`.
 **Produces:** `car_proxy.glb`, scaled so its length equals `dimensions_mm.length`, nose along +Y, wheels on Z=0.
 
-- [ ] Write the failing test: `proxy_qa.ratios(glb_path)` returns `wheelbase_over_length` within 2% of 2450/4491 and `height_over_length` within 4% of 1299/4491, and `proxy_qa.silhouette_iou(glb_path, photo, azimuth)` returns ≥ 0.85 against the masked car in photos 06 (θ=90°) and 05 (θ=270°).
-- [ ] Cut the car out of the roof-down photos (01, 05, 06, 07, 09, 12) to transparent 1024² images. Check each cut-out by eye for missing mirrors or wheels.
-- [ ] Run the existing TRELLIS-image-large notebook on those cut-outs (multi-image mode if the notebook supports it, otherwise photo 01 alone, then 06 alone) and export GLB.
-- [ ] Scale and orient the result in Blender. Run the test.
-- [ ] If it fails after three TRELLIS runs, correct the proportions with a Blender lattice until it passes. Record what was changed. The proxy only has to be right in outline and proportion.
-- [ ] Any other 3D model may replace the TRELLIS shell if it scores better on this test (section 3.4). A hand-built model with hinged doors and an interior can also replace the door proxy and cabin blockout in Task 5. Record the source and licence of anything used.
-- [ ] Commit the scripts and the QA numbers (not the GLB) and copy the GLB to Drive.
+- [x] Write the failing test: `proxy_qa.ratios(glb_path)` returns `wheelbase_over_length` within 2% of 2450/4491 and `height_over_length` within 4% of 1299/4491, and `proxy_qa.silhouette_iou(glb_path, photo, azimuth)` returns ≥ 0.85 against the masked car in photos 06 (θ=90°) and 05 (θ=270°).
+- [x] Cut the car out of the roof-down photos (01, 05, 06, 07, 09, 12) to transparent 1024² images. Check each cut-out by eye for missing mirrors or wheels.
+- [x] Run the existing TRELLIS-image-large notebook on those cut-outs (multi-image mode if the notebook supports it, otherwise photo 01 alone, then 06 alone) and export GLB.
+- [x] Scale and orient the result in Blender. Run the test.
+- [x] If it fails after three TRELLIS runs, correct the proportions with a Blender lattice until it passes. Record what was changed. The proxy only has to be right in outline and proportion.
+- [x] Any other 3D model may replace the TRELLIS shell if it scores better on this test (section 3.4). A hand-built model with hinged doors and an interior can also replace the door proxy and cabin blockout in Task 5. Record the source and licence of anything used.
+- [x] Commit the scripts and the QA numbers (not the GLB) and copy the GLB to Drive.
 
 ### Task 5: Job ledger, Blender scene, cameras and control passes
 **Files:** create `pipeline/manifest.py`, `pipeline/blender/scene.py`, `cameras.py`, `passes.py`, `pipeline/tests/test_manifest.py`, `production/shots/*.yaml`.
@@ -366,9 +366,9 @@ test('out-of-range input is clamped', () => { assert.equal(getStage(-1).beat, 'S
 - `read_tail_text(frame) -> str`
 - `write_review(asset_id, results, events, evidence) -> path` in the shared review shape.
 
-- [ ] Write failing tests with known answers: listing photo 06 against its own mask scores IoU ≥ 0.95; a copy shifted 5% scores lower; a hue-shifted copy fails `drift_from_anchor`; a frame pair with one frame brightened fails `flicker`; a blurred-then-sharpened copy passes `fidelity_lock` and a copy with a pasted patch fails it; photo 11 reads back "PORSCHE".
-- [ ] Implement, run until green, commit.
-- [ ] Write `production/qa/CHECKLIST.md`: the by-eye checklist built from section 5.1, one line per invariant and per forbidden item, with the crop to look at. The executing agent fills it for every anchor and for five sampled frames of every clip. A second, independent agent repeats it before each gate.
+- [x] Write failing tests with known answers: listing photo 06 against its own mask scores IoU ≥ 0.95; a copy shifted 5% scores lower; a hue-shifted copy fails `drift_from_anchor`; a frame pair with one frame brightened fails `flicker`; a blurred-then-sharpened copy passes `fidelity_lock` and a copy with a pasted patch fails it; photo 11 reads back "PORSCHE".
+- [x] Implement, run until green, commit.
+- [x] Write `production/qa/CHECKLIST.md`: the by-eye checklist built from section 5.1, one line per invariant and per forbidden item, with the crop to look at. The executing agent fills it for every anchor and for five sampled frames of every clip. A second, independent agent repeats it before each gate.
 
 ### Task 8: Model brief and bake-off, then Gate G2
 **Files:** create `production/model-brief-2026-12.md`, `pipeline/prompts.py`, `pipeline/gen_still.py`, `pipeline/gen_clip.py`, `pipeline/tests/test_prompts.py`.
