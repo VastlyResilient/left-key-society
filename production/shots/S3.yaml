@@ -1,0 +1,43 @@
+shot_id: "S3"
+title: "Step Inside Through Open Driver Door"
+film: "A"
+scroll_range: [0.38, 0.50]
+anchors:
+  start: "K2"
+  end: "K3"
+duration_target_sec: 3.5
+fps: 24
+frames: 84
+lens_mm:
+  L: 24.0
+  P: 20.0
+camera:
+  mode: "DOLLY_THROUGH_DOORWAY"
+  min_clearance_m: 0.10
+  # Smooth Catmull-Rom waypoints in Blender Z-up (nose=+Y, driver=-X, up=+Z):
+  # Starts exactly at K2 locked exterior position, clears open door & bolster by >= 10 cm,
+  # ends strictly at cabin centre PANO ENTRY position looking forward-right toward wheel, 5-dial cluster & PCM!
+  waypoints_L:
+    - [-4.057, -1.087, 1.16]   # exact K2 camera (theta=105, R=4.2)
+    - [-2.10,  -0.82,  1.15]   # approach outside doorway (well aft of open door)
+    - [-1.18,  -0.62,  1.12]   # clearing threshold above driver bolster & behind open door
+    - [-0.14,  -0.38,  1.04]   # cabin centre PANO ENTRY (between front seats, eye height)
+  waypoints_P:
+    - [-5.216, -1.398, 1.24]   # exact K2 portrait camera (theta=105, R=5.4)
+    - [-2.35,  -0.85,  1.16]
+    - [-1.18,  -0.62,  1.12]
+    - [-0.14,  -0.38,  1.04]   # exact same cabin centre PANO ENTRY!
+  look_target_start: [-0.35, -0.05, 0.68]
+  look_target_end:   [-0.10,  0.95, 0.80]
+purpose:
+  visitor_takeaway: "Move seamlessly from outside the open driver door directly into the Yachting Blue leather cockpit, landing pixel-exact on the 360 panorama entry view."
+coordinate_frame:
+  world_axes: { nose: "+Y", rear: "-Y", driver_left: "-X", passenger_right: "+X", up: "+Z" }
+object_ledger:
+  car_and_door: "Driver door remains completely motionless at 65 degrees open throughout S3; warm interior courtesy lights remain steady."
+  cabin: "Yachting Blue leather sport seats, left-hand three-spoke steering wheel with Porsche crest, five-dial cluster, rising brushed-silver centre console with PDK automatic lever, PCM screen with hard keys, and open night sky above."
+occlusions:
+  - "Open driver door passes cleanly to camera-left as lens crosses the door sill with >= 10 cm clearance from door, seat bolster, and steering wheel."
+prompt_action_chronology: >
+  Smooth single-take camera glide starting from outside the 65-degree open driver's door of the parked white 2014 Porsche 911 Carrera Cabriolet (K2) and moving steadily through the wide open doorway above the driver seat bolster into the centre of the warmly lit Yachting Blue leather cabin (K3).
+  The open driver door, white side mirror, blue leather inner door card with silver BOSE trim, three-spoke steering wheel on the left, five-dial cluster, brushed-silver PDK automatic console, and PCM navigation screen remain completely solid and motionless as perspective smoothly widens into the driver cockpit entry view.

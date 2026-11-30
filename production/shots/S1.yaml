@@ -1,0 +1,36 @@
+shot_id: "S1"
+title: "Approach Arc to Driver's Door"
+film: "A"
+scroll_range: [0.08, 0.26]
+anchors:
+  start: "K0b"
+  end: "K1"
+duration_target_sec: 4.0
+fps: 24
+frames: 96
+lens_mm:
+  L: 42.0
+  P: 32.0
+camera:
+  mode: "ARC_AND_PUSH"
+  start_azimuth_deg: 42.0
+  end_azimuth_deg: 105.0
+  start_dist_m: { L: 8.6, P: 10.2 }
+  end_dist_m:   { L: 4.2, P: 5.4 }
+  start_z_m:    { L: 1.24, P: 1.32 }
+  end_z_m:      { L: 1.16, P: 1.24 }
+  target_start: [0.0, 0.0, 0.60]
+  target_end:   [-0.35, -0.05, 0.68]
+purpose:
+  visitor_takeaway: "Glide smoothly from the front-left three-quarter around to theta=105 degrees close beside the driver's door, revealing the open-top Yachting Blue cabin over the beltline and framing the closed driver's door."
+coordinate_frame:
+  world_axes: { nose: "+Y", rear: "-Y", driver_left: "-X", passenger_right: "+X", up: "+Z" }
+object_ledger:
+  car: "Stationary white 991.1 Carrera Cabriolet, roof down, driver door closed flush, door-mounted white side mirror intact, amber front side marker visible as camera arcs past front fender."
+  environment: "Locked night hangar wall, warm overhead floodlight reflections gliding smoothly across glossy white paint and wet concrete."
+occlusions:
+  - "Front fender curves naturally away as camera arcs from 42 deg past 90 deg to 105 deg, exposing full driver door profile and upper Yachting Blue seat headrests."
+prompt_action_chronology: >
+  Continuous steady camera dolly arcing smoothly from 42 degrees front-left around the parked solid-white 2014 Porsche 911 Carrera Cabriolet to 105 degrees close beside the closed driver's door.
+  The car stays completely parked and motionless with roof stowed and frameless side windows lowered; its 20-inch two-tone ten twin-spoke wheels, silver calipers, amber front side marker, and door-mounted white mirror hold exact rigid proportions while wet concrete reflections glide naturally underneath.
+  Camera settles calmly at 105 degrees locked onto the closed driver door and Yachting Blue leather headrest silhouette (K1).

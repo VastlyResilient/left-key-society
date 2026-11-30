@@ -318,12 +318,12 @@ left-key-society/
 - Per shot and orientation, in `pipeline/work/passes/<shot>_<o>/`: `depth/%04d.exr`, `outline/%04d.png`, `mask_car/%04d.png`, `mask_door/%04d.png`, and `previz.mp4`.
 - `production/shots/<shot>.yaml`: camera path, frame count, lens, start and end anchors, the chronological action text, and the shot contract fields.
 
-- [ ] Write the failing manifest test: a job left `running` by a killed process is returned again by `next_pending`; an `accepted` job is never returned; `complete` refuses a path whose hash differs from the one given.
-- [ ] Implement `manifest.py`. Run the test until it passes.
-- [ ] `scene.py`: build the scene by script. Ground plane, hangar wall with a closed door, four light positions, fog volume, the proxy car. Cut a **door proxy** from the shell using the door outline traced from photo 06, hinged on a near-vertical axis at its front edge. Add a **cabin blockout** from simple shapes: two front seats, dash, steering wheel on the left, console, two rear seats.
-- [ ] `cameras.py`: one landscape and one portrait camera per shot, same beats and frame counts, following the table in section 1. S2 cameras are locked. The S3 path must clear the seat, wheel and door by at least 10 cm against the blockout (assert it in the script).
-- [ ] `passes.py`: render the passes with Cycles GPU at low samples (do not depend on EEVEE in a headless session). Render the spin passes for all 120 azimuths and an equirectangular depth pass from the cabin centre for the panorama.
-- [ ] Write the grey previz MP4 for every shot in L and P. Commit scripts and shot files.
+- [x] Write the failing manifest test: a job left `running` by a killed process is returned again by `next_pending`; an `accepted` job is never returned; `complete` refuses a path whose hash differs from the one given.
+- [x] Implement `manifest.py`. Run the test until it passes.
+- [x] `scene.py`: build the scene by script. Ground plane, hangar wall with a closed door, four light positions, fog volume, the proxy car. Cut a **door proxy** from the shell using the door outline traced from photo 06, hinged on a near-vertical axis at its front edge. Add a **cabin blockout** from simple shapes: two front seats, dash, steering wheel on the left, console, two rear seats.
+- [x] `cameras.py`: one landscape and one portrait camera per shot, same beats and frame counts, following the table in section 1. S2 cameras are locked. The S3 path must clear the seat, wheel and door by at least 10 cm against the blockout (assert it in the script).
+- [x] `passes.py`: render the passes with Cycles GPU at low samples (do not depend on EEVEE in a headless session). Render the spin passes for all 120 azimuths and an equirectangular depth pass from the cabin centre for the panorama.
+- [x] Write the grey previz MP4 for every shot in L and P. Commit scripts and shot files.
 
 ### Task 6: Site fixture with previz, then Gate G1
 **Files:** create `index.html`, `style.css`, `js/stage.js`, `tests/stage.test.js` (first version).

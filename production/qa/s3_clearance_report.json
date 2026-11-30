@@ -1,0 +1,12 @@
+{
+  "L": {
+    "Door_Proxy": 0.9134,
+    "Blockout_Seat_Driver": 0.1187,
+    "Blockout_Steering_Wheel": 0.7537
+  },
+  "P": {
+    "Door_Proxy": 0.8932,
+    "Blockout_Seat_Driver": 0.1187,
+    "Blockout_Steering_Wheel": 0.7537
+  }
+}

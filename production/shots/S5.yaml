@@ -1,0 +1,35 @@
+shot_id: "S5"
+title: "Walk-Around Arc to Spin Entry (SP135)"
+film: "B"
+scroll_range: [0.74, 0.86]
+anchors:
+  start: "K1"
+  end: "SP135"
+duration_target_sec: 4.0
+fps: 24
+frames: 96
+lens_mm:
+  L: 45.0
+  P: 34.0
+camera:
+  mode: "ARC_AND_PULLBACK"
+  start_azimuth_deg: 105.0
+  end_azimuth_deg: 135.0
+  start_dist_m: { L: 4.2, P: 5.4 }
+  end_dist_m:   { L: 7.4, P: 9.6 }
+  start_z_m:    { L: 1.16, P: 1.24 }
+  end_z_m:      { L: 1.22, P: 1.32 }
+  target_start: [-0.35, -0.05, 0.68]
+  target_end:   [0.0, 0.0, 0.62]
+purpose:
+  visitor_takeaway: "Pull smoothly back and arc from the closed driver's door (theta=105 deg) to a full-car rear-left three-quarter view (theta=135 deg), handing off pixel-exact to frame 0 of the 120-frame 360 spin."
+coordinate_frame:
+  world_axes: { nose: "+Y", rear: "-Y", driver_left: "-X", passenger_right: "+X", up: "+Z" }
+object_ledger:
+  car: "Stationary white 991.1 Carrera Cabriolet with roof stowed and driver door closed flush; rear quarter reveals clear LED tail lights, horizontal slatted rear engine lid, two oval exhaust tips, and blank dark rear plate holder."
+  environment: "Wet nocturnal hangar concrete reflecting clear tail-light glow and warm hangar spill."
+occlusions:
+  - "Rear left fender and decklid enter cleanly into full-car framing as camera pulls back to SP135."
+prompt_action_chronology: >
+  Smooth continuous camera pullback arcing from 105 degrees close beside the closed driver's door (K1) outward to 135 degrees rear-left full-car framing (SP135).
+  The parked solid-white 2014 Porsche 911 Carrera Cabriolet stays completely motionless with roof down, revealing its clear LED tail lights, slatted horizontal rear engine lid, two oval exhaust tips, 20-inch two-tone ten twin-spoke wheels, silver brake calipers, and blank dark rear plate holder before settling calmly on full-car 135-degree framing.

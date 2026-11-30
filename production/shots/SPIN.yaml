@@ -1,0 +1,23 @@
+shot_id: "SPIN"
+title: "120-Frame Exterior 360 Orbit"
+film: null
+scroll_range: [0.86, 1.00]
+anchors:
+  cycle: ["SP135", "SP180", "SP225", "SP270", "SP315", "SP000", "SP045", "SP090"]
+frames: 120
+start_azimuth_deg: 135.0
+step_deg: 3.0
+lens_mm:
+  L: 45.0
+  P: 34.0
+camera:
+  mode: "ORBIT_360"
+  dist_m: { L: 7.4, P: 9.6 }
+  z_m:    { L: 1.22, P: 1.32 }
+  target: [0.0, 0.0, 0.62]
+purpose:
+  visitor_takeaway: "Allow the visitor to drag horizontally through all 360 degrees around Wilberto's exact white 991.1 Carrera Cabriolet on the wet night hangar apron."
+prompt_action_chronology: >
+  Constant-radius, constant-height 360-degree camera orbit around the stationary solid-white 2014 Porsche 911 Carrera Cabriolet parked roof-down on the wet nocturnal concrete hangar apron.
+  Starting at 135 degrees rear-left (frame 0 = SP135), advancing in 3-degree steps across rear (180), passenger side (270), dead front (0), driver side (90), and returning seamlessly to 135 degrees.
+  Every invariant stays locked across every angle: white paint, roof stowed, 20-inch ten twin-spoke two-tone wheels, silver calipers, clear LED tail lights, two oval exhaust tips, Yachting Blue open cabin, clean front bumper, blank dark rear plate.
