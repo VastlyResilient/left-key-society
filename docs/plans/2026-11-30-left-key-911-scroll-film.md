@@ -281,12 +281,12 @@ left-key-society/
 **Files:** create `production/reel-analysis.md`, `DESIGN.md`.
 **Produces:** the layout and motion record that Tasks 6 and 14 to 17 reconstruct.
 
-- [ ] If Bobby has supplied the live URL of the site in the reel, inspect it at desktop and phone widths and replace the recording-only findings. If not, try to find it from the reel's source post. Do not wait for it: work from the recording.
-- [ ] Extract every distinct UI state from the reel at full resolution (`ffmpeg -i <reel> -vf fps=10 frames/%04d.png`) and record, per state: element, position as a fraction of the screen, relative size, what triggers it, and whether it was observed, estimated or unknown.
-- [ ] Choose the type system: the closest licensed grotesque to the reel's lettering, with its source and licence. Record it as an estimate. Never Fraunces.
-- [ ] Read the relevant MotionSites and X studies (start at `site-engine/research/curated/batch-06/coverage.json` and `research/curated/x-completion/analysis.json`) for the below-film sections and the CTA group. Write the source → observed pattern → Left Key use → evidence limit map into `DESIGN.md`.
-- [ ] Write the film and scroll contract into `DESIGN.md`: the table from section 1, the lettering inventory with one scroll window per text unit, and the text-safe regions for L and P.
-- [ ] Commit.
+- [x] If Bobby has supplied the live URL of the site in the reel, inspect it at desktop and phone widths and replace the recording-only findings. If not, try to find it from the reel's source post. Do not wait for it: work from the recording.
+- [x] Extract every distinct UI state from the reel at full resolution (`ffmpeg -i <reel> -vf fps=10 frames/%04d.png`) and record, per state: element, position as a fraction of the screen, relative size, what triggers it, and whether it was observed, estimated or unknown.
+- [x] Choose the type system: the closest licensed grotesque to the reel's lettering, with its source and licence. Record it as an estimate. Never Fraunces.
+- [x] Read the relevant MotionSites and X studies (start at `site-engine/research/curated/batch-06/coverage.json` and `research/curated/x-completion/analysis.json`) for the below-film sections and the CTA group. Write the source → observed pattern → Left Key use → evidence limit map into `DESIGN.md`.
+- [x] Write the film and scroll contract into `DESIGN.md`: the table from section 1, the lettering inventory with one scroll window per text unit, and the text-safe regions for L and P.
+- [x] Commit.
 
 ### Task 3: Gap references and door research
 **Files:** create `production/refs/outside/` (ignored), `production/shots/S2.yaml` (motion dossier part), `production/refs/SOURCES.md` (tracked list of URLs and dates).
