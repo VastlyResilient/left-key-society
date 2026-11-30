@@ -330,7 +330,7 @@ left-key-society/
 **Consumes:** previz MP4s, `DESIGN.md`.
 **Produces:** `stage.js` exporting `BEATS` (the p ranges from section 1) and `getStage(p) -> { beat, mode: 'film'|'pano'|'spin', film: 'A'|'B'|null, local }` where `local` rises from 0 to 1 inside every beat. S4 reports film `A`; `film.js` (Task 14) maps rising `local` in S4 to falling film time.
 
-- [ ] Write the failing unit tests:
+- [x] Write the failing unit tests:
 
 ```js
 import test from 'node:test'; import assert from 'node:assert/strict';
@@ -348,10 +348,10 @@ test('spin plateau', () => assert.equal(getStage(0.95).mode, 'spin'));
 test('out-of-range input is clamped', () => { assert.equal(getStage(-1).beat, 'S0'); assert.equal(getStage(2).beat, 'SP'); });
 ```
 
-- [ ] Implement `stage.js`. Run `node --test tests/` until it passes.
-- [ ] Build the reconstruction fixture from `reel-analysis.md`: pinned stage, top bar, bottom-left title block, filmstrip, pills, progress ticks, in L and P. Drive it with the previz MP4s.
-- [ ] Compare fixture screenshots with the reel frames at matching states. Record matches, estimates and departures in `production/fidelity.md`.
-- [ ] **Gate G1 (self-run):** an independent reviewer agent watches the animatic in both orientations against section 1 and the reel frames. Fix what it finds. Save the animatic and the review in `review/G1/` and send them to Bobby as a report. Do not wait for a reply. Commit.
+- [x] Implement `stage.js`. Run `node --test tests/` until it passes.
+- [x] Build the reconstruction fixture from `reel-analysis.md`: pinned stage, top bar, bottom-left title block, filmstrip, pills, progress ticks, in L and P. Drive it with the previz MP4s.
+- [x] Compare fixture screenshots with the reel frames at matching states. Record matches, estimates and departures in `production/fidelity.md`.
+- [x] **Gate G1 (self-run):** an independent reviewer agent watches the animatic in both orientations against section 1 and the reel frames. Fix what it finds. Save the animatic and the review in `review/G1/` and send them to Bobby as a report. Do not wait for a reply. Commit.
 
 ### Phase 2 — Checks and models (L4 or A100)
 

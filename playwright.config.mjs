@@ -1,0 +1,52 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { defineConfig, devices } from '../../node_modules/@playwright/test/index.mjs';
+
+const CHROME_BIN = path.join(os.homedir(), 'Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
+const WEBKIT_BIN = path.join(os.homedir(), 'Library/Caches/ms-playwright/webkit-2370/pw_run.sh');
+
+export default defineConfig({
+  testDir: './tests',
+  testMatch: '*.spec.js',
+  timeout: 45_000,
+  retries: 0,
+  use: {
+    baseURL: 'http://127.0.0.1:4281',
+    trace: 'off',
+  },
+  webServer: {
+    command: 'node tests/serve-range.mjs . 4281',
+    url: 'http://127.0.0.1:4281',
+    reuseExistingServer: true,
+    timeout: 15_000,
+  },
+  projects: [
+    {
+      name: 'chromium-desktop',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        launchOptions: fs.existsSync(CHROME_BIN) ? { executablePath: CHROME_BIN } : {},
+      },
+    },
+    {
+      name: 'chromium-phone',
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        launchOptions: fs.existsSync(CHROME_BIN) ? { executablePath: CHROME_BIN } : {},
+      },
+    },
+    {
+      name: 'webkit-iphone',
+      use: {
+        ...devices['iPhone 14'],
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        launchOptions: fs.existsSync(WEBKIT_BIN) ? { executablePath: WEBKIT_BIN } : {},
+      },
+    },
+  ],
+});

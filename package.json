@@ -1,0 +1,9 @@
+{
+  "name": "left-key-society",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test tests/stage.test.js"
+  }
+}

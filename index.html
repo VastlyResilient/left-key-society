@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Left Key Society — 2014 Porsche 911 Carrera Cabriolet · Worcester, MA</title>
+  <meta name="description" content="Hosted by Wilberto, Turo All-Star Host in Worcester, MA. Explore his exact 2014 Porsche 911 Carrera Cabriolet inside and out." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%23dfc078' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#the-car">Skip film to vehicle details</a>
+
+  <!-- Persistent 3-zone top bar (reconstructed from reel; text wordmark only per §5.2 #7; nav links revealed in S1 per V4) -->
+  <header class="topbar" data-topbar>
+    <nav class="topbar__nav" aria-label="Primary sections" data-reveal="nav">
+      <a href="#the-car" class="topbar__link" data-nav-link="car">The car</a>
+      <a href="#stage-cabin" class="topbar__link" data-nav-link="inside">Inside</a>
+      <a href="#stage-spin" class="topbar__link" data-nav-link="spin">360</a>
+    </nav>
+
+    <a href="#top" class="topbar__wordmark" aria-label="Left Key Society home">LEFT KEY SOCIETY</a>
+
+    <div class="topbar__actions">
+      <button type="button" class="topbar__motion" data-motion-toggle aria-pressed="false" title="Toggle reduced motion">Motion</button>
+      <a
+        href="https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="topbar__reserve"
+        data-reserve-link
+      >Reserve</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Scroll anchor markers for direct navigation (D11) -->
+    <section class="film-runway" data-runway aria-label="2014 Porsche 911 Carrera Cabriolet interactive scroll film">
+      <div id="stage-cabin" class="runway-anchor runway-anchor--cabin" aria-hidden="true"></div>
+      <div id="stage-spin" class="runway-anchor runway-anchor--spin" aria-hidden="true"></div>
+
+      <div class="stage" data-stage>
+        <!-- Layer 1: Dual scrubbable films (no src in markup — chosen by aspect ratio before load per mobile parity) -->
+        <div class="stage__media" data-stage-media>
+          <img
+            class="stage__poster"
+            data-poster
+            src="assets/film/poster-l.jpg"
+            alt="2014 Porsche 911 Carrera Cabriolet parked roof-down on a wet nocturnal hangar apron"
+          />
+          <video
+            class="stage__video is-active"
+            data-film="A"
+            data-src-l="assets/film/a-l-1440.mp4"
+            data-src-l-uhd="assets/film/a-l-2160.mp4"
+            data-src-p="assets/film/a-p-1080.mp4"
+            data-src-p-uhd="assets/film/a-p-1440.mp4"
+            data-poster-l="assets/film/poster-l.jpg"
+            data-poster-p="assets/film/poster-p.jpg"
+            muted
+            playsinline
+            preload="auto"
+            aria-hidden="true"
+          ></video>
+          <video
+            class="stage__video"
+            data-film="B"
+            data-src-l="assets/film/b-l-1440.mp4"
+            data-src-l-uhd="assets/film/b-l-2160.mp4"
+            data-src-p="assets/film/b-p-1080.mp4"
+            data-src-p-uhd="assets/film/b-p-1440.mp4"
+            data-poster-l="assets/stills/r1-l.jpg"
+            data-poster-p="assets/stills/r1-p.jpg"
+            muted
+            playsinline
+            preload="auto"
+            aria-hidden="true"
+          ></video>
+
+          <!-- High-resolution 4K rest-stop stills (fade cleanly over paused video when scrolling stops) -->
+          <img class="stage__rest" data-rest="R1" alt="" aria-hidden="true" />
+          <img class="stage__rest" data-rest="R2" alt="" aria-hidden="true" />
+        </div>
+
+        <!-- Layer 2: Interactive 360 Cabin Panorama (Beat C, p=0.50..0.62) -->
+        <div class="stage__pano" data-pano-wrap aria-hidden="true" hidden>
+          <canvas class="stage__pano-canvas" data-pano-canvas aria-label="Interactive 360 degree interior view of the 2014 Porsche 911 Carrera Cabriolet"></canvas>
+        </div>
+
+        <!-- Layer 3: Interactive 120-Frame Exterior 360 Spin (Beat SP, p=0.86..1.00) -->
+        <div class="stage__spin" data-spin-wrap aria-hidden="true" hidden>
+          <canvas class="stage__spin-canvas" data-spin-canvas aria-label="Interactive 360 degree exterior drag-to-spin view of the 2014 Porsche 911 Carrera Cabriolet"></canvas>
+        </div>
+
+        <!-- Subtle feathered edge vignette only (zero rectangular card panels over film) -->
+        <div class="stage__vignette" aria-hidden="true"></div>
+
+        <!-- Staged HTML overlays (all hidden at p=0 per V4) -->
+        <div class="stage__hud" data-hud>
+          <!-- Opening / S0-S1 lower-left editorial lettering -->
+          <div class="hero-copy" data-hero-copy>
+            <p class="hero-copy__loc mono" data-reveal="loc">Worcester, MA · 01610</p>
+            <h1 class="hero-copy__title">
+              <span class="hero-copy__line" data-reveal="h1a">2014 Porsche 911</span>
+              <span class="hero-copy__line" data-reveal="h1b">Carrera Cabriolet.</span>
+            </h1>
+          </div>
+
+          <!-- S5 walk-around quiet spec line -->
+          <p class="walk-spec mono" data-reveal="walk-spec">Solid White · Yachting Blue Leather · Roof Down</p>
+
+          <!-- SP Spin proof bar + Reserve pill -->
+          <div class="spin-bar" data-reveal="spin-bar">
+            <div class="spin-bar__meta">
+              <p class="spin-bar__cue mono" data-spin-cue>Drag horizontally to turn 360°</p>
+              <p class="spin-bar__proof mono">5.0 ★ · 71 Ratings · 73 Trips · All-Star Host</p>
+            </div>
+            <a
+              href="https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill pill--gold"
+              data-reserve-link
+            >Reserve on Turo</a>
+          </div>
+
+          <!-- Beat C Cabin UI dock (reconstructed from reel frame 0092.png) -->
+          <div class="cabin-dock" data-reveal="cabin">
+            <div class="cabin-dock__top">
+              <div class="cabin-dock__titles">
+                <h2 class="cabin-dock__name">2014 Porsche 911 Carrera</h2>
+                <p class="cabin-dock__spec">991.1 Cabriolet · Solid White over Yachting Blue leather · 4 seats · PDK automatic</p>
+              </div>
+              <div class="cabin-dock__controls">
+                <button type="button" class="pill pill--gold" data-cabin-continue>Continue</button>
+                <button type="button" class="pill pill--outline" data-cabin-back>Back</button>
+              </div>
+            </div>
+            <div class="cabin-strip" role="tablist" aria-label="Cabin preset viewpoints" data-cabin-strip>
+              <button type="button" class="cabin-thumb is-active" role="tab" aria-selected="true" data-pano-view="dash">
+                <img src="assets/pano/thumb-dash.jpg" alt="" />
+                <span>Dash</span>
+              </button>
+              <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="driver">
+                <img src="assets/pano/thumb-driver.jpg" alt="" />
+                <span>Driver</span>
+              </button>
+              <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="passenger">
+                <img src="assets/pano/thumb-passenger.jpg" alt="" />
+                <span>Passenger</span>
+              </button>
+              <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="rear">
+                <img src="assets/pano/thumb-rear.jpg" alt="" />
+                <span>Rear</span>
+              </button>
+              <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="console">
+                <img src="assets/pano/thumb-console.jpg" alt="" />
+                <span>Console</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom-right chapter progress ticks (matching reel 0005.png / 0016.png) -->
+          <div class="ticks" data-reveal="ticks" aria-hidden="true">
+            <span class="tick" data-tick="0"></span>
+            <span class="tick" data-tick="1"></span>
+            <span class="tick" data-tick="2"></span>
+            <span class="tick" data-tick="3"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Post-film editorial sections over pre-blurred darkened final still (zero live backdrop-filter) -->
+    <div class="editorial" data-editorial>
+      <div class="editorial__bg" aria-hidden="true"></div>
+
+      <!-- Chapter 1: The Car (MotionSites motion-033 hairline spec matrix) -->
+      <section id="the-car" class="chapter chapter--car">
+        <div class="container">
+          <p class="eyebrow mono">01 · The Exact Car</p>
+          <h2 class="chapter__heading">991.1 Carrera Cabriolet, specified in Solid White over Yachting Blue.</h2>
+          <p class="chapter__lead">
+            Every detail you just inspected belongs to Wilberto’s personal 2014 Porsche 911 Carrera Cabriolet in Worcester—from the 20-inch two-tone Turbo wheels and clear rear lenses to the perforated Yachting Blue cabin and left-hand ignition.
+          </p>
+
+          <dl class="spec-table">
+            <div class="spec-row">
+              <dt class="mono">Model &amp; Series</dt>
+              <dd>2014 Porsche 911 Carrera Cabriolet (991 first series, rear-wheel drive)</dd>
+            </div>
+            <div class="spec-row">
+              <dt class="mono">Exterior &amp; Roof</dt>
+              <dd>Solid White paint, navy blue power soft top, slatted horizontal rear engine lid, two oval exhaust tips, clear LED tail-light lenses, bi-xenon headlamps with amber front markers</dd>
+            </div>
+            <div class="spec-row">
+              <dt class="mono">Wheels &amp; Brakes</dt>
+              <dd>20-inch two-tone ten twin-spoke 991 Turbo wheels with colour Porsche crest caps, cross-drilled discs, plain silver-grey calipers</dd>
+            </div>
+            <div class="spec-row">
+              <dt class="mono">Cabin</dt>
+              <dd>Left-hand drive Yachting Blue leather with perforated seat centres, brushed silver console trim, three-spoke wheel, five-dial cluster, PDK automatic lever, PCM navigation with hard keys, 2+2 seating</dd>
+            </div>
+            <div class="spec-row">
+              <dt class="mono">Dimensions</dt>
+              <dd class="mono">4,491 mm L · 1,808 mm W · 1,299 mm H · 2,450 mm Wheelbase</dd>
+            </div>
+            <div class="spec-row">
+              <dt class="mono">Powertrain &amp; Economy</dt>
+              <dd>Automatic (PDK) · Premium gas · 23 MPG · 4 seats</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Chapter 2: What the Trip Includes (MotionSites motion-201 practical rental handoff; claims.json verified only) -->
+      <section id="trip" class="chapter chapter--trip">
+        <div class="container">
+          <p class="eyebrow mono">02 · What the Trip Includes</p>
+          <h2 class="chapter__heading">Ready in Worcester, equipped for New England roads.</h2>
+
+          <div class="trip-grid">
+            <article class="trip-item">
+              <h3 class="trip-item__label mono">Pickup &amp; Return</h3>
+              <p class="trip-item__body">Direct pickup and return in <strong>Worcester, MA 01610</strong>. Drivers must be 25 or older.</p>
+            </article>
+            <article class="trip-item">
+              <h3 class="trip-item__label mono">On-Board Equipment</h3>
+              <p class="trip-item__body">Heated seats, GPS navigation, Bluetooth, AUX input, toll pass, brake assist, and snow tires.</p>
+            </article>
+            <article class="trip-item">
+              <h3 class="trip-item__label mono">Protection &amp; Flexibility</h3>
+              <p class="trip-item__body">Free cancellation on eligible Turo bookings, with trip insurance provided via Travelers.</p>
+            </article>
+            <article class="trip-item">
+              <h3 class="trip-item__label mono">Mileage Option</h3>
+              <p class="trip-item__body">Unlimited miles extra available at <strong>$99 per trip</strong> when booking on Turo.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chapter 3: Host Proof & Reserve (D8, D9; X x-040 quiet editorial finale + Lucide arrow-up-right x-024) -->
+      <section id="reserve" class="chapter chapter--reserve">
+        <div class="container">
+          <p class="eyebrow mono">03 · Hosted by Wilberto</p>
+          <h2 class="chapter__heading">All-Star Host. Seven years on Turo.</h2>
+
+          <div class="proof-metrics">
+            <div class="metric">
+              <span class="metric__val mono">5.0</span>
+              <span class="metric__label">Rating across 71 ratings</span>
+            </div>
+            <div class="metric">
+              <span class="metric__val mono">73</span>
+              <span class="metric__label">Trips on this 911 Cabriolet</span>
+            </div>
+            <div class="metric">
+              <span class="metric__val mono">1,346</span>
+              <span class="metric__label">Total trips hosted</span>
+            </div>
+            <div class="metric">
+              <span class="metric__val mono">7 yrs</span>
+              <span class="metric__label">Turo All-Star Host</span>
+            </div>
+          </div>
+
+          <div class="reserve-actions">
+            <a
+              href="https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill pill--gold pill--lg"
+              data-reserve-link
+            >Reserve on Turo</a>
+            <a
+              href="https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632#reviews"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill pill--outline pill--lg"
+            >
+              Read guest reviews on Turo
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="container footer__inner">
+          <span class="footer__brand">LEFT KEY SOCIETY</span>
+          <span class="footer__loc mono">Worcester, MA 01610 · 2014 Porsche 911 Carrera Cabriolet</span>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <noscript>
+    <style>
+      .film-runway { height: auto !important; }
+      .stage { position: relative !important; height: 70svh !important; }
+      .hero-copy [data-reveal], .topbar__nav { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+    </style>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+/**
+ * Interactive 360° Cabin Panorama Viewer (`js/pano.js`, Task 15).
+ * - Uses native WebGL equirectangular/cubemap shader (or Three.js when bundled) with zero bare imports!
+ * - `touch-action: pan-y`: horizontal drag rotates yaw/pitch with smooth inertia; vertical touch swipe
+ *   NEVER blocks native page scrolling (§6 #2).
+ * - Exports initPano(), showPano(on), lookAt(yawDeg, pitchDeg), easeToEntry().
+ */
+export const ENTRY = Object.freeze({
+  yaw: 0.0,
+  pitch: -7.0,
+  fovL: 68.0,
+  fovP: 82.0,
+});
+
+export const VIEWS = Object.freeze({
+  dash:      { yaw: -6.0,   pitch: -8.0 },
+  driver:    { yaw: -58.0,  pitch: -10.0 },
+  passenger: { yaw: 54.0,   pitch: -12.0 },
+  rear:      { yaw: 176.0,  pitch: -16.0 },
+  console:   { yaw: 4.0,    pitch: -36.0 },
+});
+
+const wrapEl = () => document.querySelector('[data-pano-wrap]');
+const canvasEl = () => document.querySelector('[data-pano-canvas]');
+
+let active = false;
+let yaw = ENTRY.yaw;
+let pitch = ENTRY.pitch;
+let targetYaw = ENTRY.yaw;
+let targetPitch = ENTRY.pitch;
+let rafId = 0;
+let panoImg = null;
+let gl = null;
+let glTex = null;
+let glProg = null;
+let use2DFallback = false;
+
+const VS_SRC = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+
+const FS_SRC = `
+precision highp float;
+varying vec2 v_uv;
+uniform sampler2D u_tex;
+uniform float u_yaw;
+uniform float u_pitch;
+uniform float u_fov;
+uniform float u_aspect;
+const float PI = 3.14159265359;
+void main() {
+  float halfH = tan(radians(u_fov) * 0.5);
+  float halfW = halfH * u_aspect;
+  vec2 ndc = v_uv * 2.0 - 1.0;
+  vec3 dir = normalize(vec3(ndc.x * halfW, ndc.y * halfH, 1.0));
+  // Pitch around X
+  float cp = cos(radians(u_pitch)), sp = sin(radians(u_pitch));
+  dir = vec3(dir.x, dir.y * cp - dir.z * sp, dir.y * sp + dir.z * cp);
+  // Yaw around Y
+  float cy = cos(radians(u_yaw)), sy = sin(radians(u_yaw));
+  dir = vec3(dir.x * cy + dir.z * sy, dir.y, -dir.x * sy + dir.z * cy);
+  float lon = atan(dir.x, dir.z);
+  float lat = asin(clamp(dir.y, -1.0, 1.0));
+  vec2 eqUv = vec2(0.5 + lon / (2.0 * PI), 0.5 - lat / PI);
+  gl_FragColor = texture2D(u_tex, eqUv);
+}`;
+
+function initWebGL(canvas) {
+  gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+  if (!gl) {
+    use2DFallback = true;
+    return;
+  }
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  glProg = gl.createProgram();
+  gl.attachShader(glProg, compile(gl.VERTEX_SHADER, VS_SRC));
+  gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, FS_SRC));
+  gl.linkProgram(glProg);
+  gl.useProgram(glProg);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(glProg, 'a_pos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  glTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, glTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([10, 14, 22, 255]));
+}
+
+function uploadTexture(img) {
+  if (!gl || !glTex) return;
+  gl.bindTexture(gl.TEXTURE_2D, glTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+}
+
+function draw() {
+  const canvas = canvasEl();
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+  const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+
+  const aspect = w / Math.max(h, 1);
+  const fov = aspect < 0.85 ? ENTRY.fovP : ENTRY.fovL;
+
+  if (use2DFallback || !gl) {
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#090d14';
+    ctx.fillRect(0, 0, w, h);
+    if (panoImg && panoImg.complete && panoImg.naturalWidth > 0) {
+      const uCenter = (((yaw / 360) % 1) + 1) % 1;
+      const sx = uCenter * panoImg.naturalWidth;
+      const sliceW = Math.max(64, panoImg.naturalWidth * (fov / 360));
+      const x0 = sx - sliceW * 0.5;
+      ctx.drawImage(panoImg, ((x0 % panoImg.naturalWidth) + panoImg.naturalWidth) % panoImg.naturalWidth, 0, sliceW, panoImg.naturalHeight, 0, 0, w, h);
+    }
+    return;
+  }
+
+  gl.viewport(0, 0, w, h);
+  gl.useProgram(glProg);
+  gl.uniform1f(gl.getUniformLocation(glProg, 'u_yaw'), yaw);
+  gl.uniform1f(gl.getUniformLocation(glProg, 'u_pitch'), pitch);
+  gl.uniform1f(gl.getUniformLocation(glProg, 'u_fov'), fov);
+  gl.uniform1f(gl.getUniformLocation(glProg, 'u_aspect'), aspect);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+function tick() {
+  if (!active) return;
+  rafId = requestAnimationFrame(tick);
+  // Shortest-angle yaw easing
+  let dy = targetYaw - yaw;
+  while (dy > 180) dy -= 360;
+  while (dy < -180) dy += 360;
+  yaw += dy * 0.14;
+  pitch += (targetPitch - pitch) * 0.14;
+  draw();
+}
+
+export function lookAt(yawDeg, pitchDeg) {
+  targetYaw = Number(yawDeg) || 0;
+  targetPitch = Math.max(-52, Math.min(48, Number(pitchDeg) || 0));
+  if (active) draw();
+}
+
+export function easeToEntry() {
+  lookAt(ENTRY.yaw, ENTRY.pitch);
+}
+
+export function showPano(on) {
+  const wrap = wrapEl();
+  active = Boolean(on);
+  if (wrap) {
+    wrap.hidden = !active;
+    wrap.setAttribute('aria-hidden', active ? 'false' : 'true');
+  }
+  if (active) {
+    draw();
+    if (!rafId) tick();
+  } else {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    // Ease quietly back toward ENTRY when leaving cabin plateau
+    targetYaw = ENTRY.yaw;
+    targetPitch = ENTRY.pitch;
+  }
+}
+
+export function getPanoState() {
+  return { active, yaw, pitch, targetYaw, targetPitch };
+}
+
+export function initPano(panoSrc = 'assets/pano/equirect.jpg') {
+  const canvas = canvasEl();
+  if (!canvas) return;
+  initWebGL(canvas);
+
+  panoImg = new Image();
+  panoImg.crossOrigin = 'anonymous';
+  panoImg.onload = () => {
+    uploadTexture(panoImg);
+    if (active) draw();
+  };
+  panoImg.src = panoSrc;
+
+  // Horizontal drag rotates panorama; vertical touch swipes pass freely to page scroll!
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!active) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, startYaw: targetYaw, startPitch: targetPitch, lockedAxis: null };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.lockedAxis && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+      if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        drag = null; // Release immediately so vertical phone scroll wins!
+        return;
+      }
+      drag.lockedAxis = 'horiz';
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (drag.lockedAxis === 'horiz') {
+      targetYaw = drag.startYaw - dx * 0.24;
+      targetPitch = Math.max(-52, Math.min(48, drag.startPitch + dy * 0.16));
+    }
+  });
+  const endDrag = () => { drag = null; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // Wire the 5 filmstrip preset viewpoint buttons
+  document.querySelectorAll('[data-pano-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.panoView;
+      const v = VIEWS[key];
+      if (!v) return;
+      lookAt(v.yaw, v.pitch);
+      document.querySelectorAll('[data-pano-view]').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    });
+  });
+
+  window.addEventListener('resize', () => { if (active) draw(); });
+}
