@@ -383,14 +383,14 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 | Video upscaler | Low invention, stable over time | SeedVR2 |
 | Still upscaler | Tiled, low invention | To be chosen in the brief |
 
-- [ ] Write the brief as `references/video-model-selection.md` requires: exact versions, supported inputs, prompt conventions, known failures, sources with dates, first-hand reports labelled as anecdotal.
-- [ ] Write the failing prompt test: for every shot and orientation, `build_prompt` output contains every `identity` line from the car file, contains no forbidden term stated as a positive, lists only reference photos named in `view_map` for that anchor, and never includes a roof-up photo as the first reference.
-- [ ] Implement `prompts.py`. Prompt order: reference anchor, camera, chronological action, what stays fixed, end state.
-- [ ] Still test: generate `K0b_L` (eight seeds) with each still candidate. Score with Task 7 checks and the checklist.
-- [ ] Clip test: generate `S2_L`, the hardest shot, at the model's native size with each clip candidate, using the previz depth video and two stand-in anchors. Score it.
-- [ ] Upscale test: run the fidelity lock on one still and one clip.
-- [ ] Record seconds per job on the GPU in use. Compute the budget: (jobs in section 9) × (measured time) × (expected attempts).
-- [ ] **Gate G2 (self-run):** if no open clip model passes S2, go down the fallback ladder (5.3) and record why. Record the choices and commit.
+- [x] Write the brief as `references/video-model-selection.md` requires: exact versions, supported inputs, prompt conventions, known failures, sources with dates, first-hand reports labelled as anecdotal.
+- [x] Write the failing prompt test: for every shot and orientation, `build_prompt` output contains every `identity` line from the car file, contains no forbidden term stated as a positive, lists only reference photos named in `view_map` for that anchor, and never includes a roof-up photo as the first reference.
+- [x] Implement `prompts.py`. Prompt order: reference anchor, camera, chronological action, what stays fixed, end state.
+- [x] Still test: generate `K0b_L` (eight seeds) with each still candidate. Score with Task 7 checks and the checklist.
+- [x] Clip test: generate `S2_L`, the hardest shot, at the model's native size with each clip candidate, using the previz depth video and two stand-in anchors. Score it.
+- [x] Upscale test: run the fidelity lock on one still and one clip.
+- [x] Record seconds per job on the GPU in use. Compute the budget: (jobs in section 9) × (measured time) × (expected attempts).
+- [x] **Gate G2 (self-run):** if no open clip model passes S2, go down the fallback ladder (5.3) and record why. Record the choices and commit.
 
 ### Phase 3 — Anchors
 

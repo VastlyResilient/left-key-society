@@ -2,6 +2,8 @@
 production/refs/*
 !production/refs/SOURCES.md
 pipeline/work/
+test-results/
+playwright-report/
 __pycache__/
 *.pyc
 .DS_Store

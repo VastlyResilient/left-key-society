@@ -179,11 +179,14 @@ def drift_from_anchor(frame, anchor, mask_car):
     mean_de = float(np.mean(diff))
     p95_de = float(np.percentile(diff, 95))
 
-    # Structural SSIM inside tight bounding box of mask_car
+    # Structural SSIM inside tight bounding box of mask_car (masking out interior holes like door cutouts!)
     ys, xs = np.where(mask)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    m_crop = mask[y0:y1, x0:x1]
     a_g = cv2.cvtColor(a_rgb[y0:y1, x0:x1], cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
     f_g = cv2.cvtColor(f_rgb[y0:y1, x0:x1], cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0
+    a_g = np.where(m_crop, a_g, 0.0)
+    f_g = np.where(m_crop, f_g, 0.0)
     ssim_val = _ssim_gray(a_g, f_g)
 
     # Check chromatic shift specifically (a*, b* vector delta) so hue shifts fail decisively
