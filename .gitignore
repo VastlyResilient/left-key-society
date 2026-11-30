@@ -1,0 +1,8 @@
+# Listing photos, outside references, and heavy pipeline scratch — never published or committed
+production/refs/
+pipeline/work/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.playwright-cli/

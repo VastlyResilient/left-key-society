@@ -1,0 +1,34 @@
+{
+  "source_url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+  "retrieved_at": "2026-11-30",
+  "local_dir": "production/refs/listing/",
+  "publish_allowed": false,
+  "photos": [
+    {"id": "01", "file": "photo-01.jpg", "view": "Front-left three-quarter, theta~40 deg", "azimuth_deg": 40, "roof": "down", "use": ["K0", "K0b", "SP045", "proxy"]},
+    {"id": "02", "file": "photo-02.jpg", "view": "Dead front, theta=0 deg", "azimuth_deg": 0, "roof": "up", "use": ["SP000_detail_only"]},
+    {"id": "03", "file": "photo-03.jpg", "view": "Headlight close-up", "azimuth_deg": null, "roof": "n/a", "use": ["detail_check_headlight"]},
+    {"id": "04", "file": "photo-04.jpg", "view": "Rear quarter and clear LED tail light", "azimuth_deg": null, "roof": "n/a", "use": ["detail_check_taillight"]},
+    {"id": "05", "file": "photo-05.jpg", "view": "Passenger side profile, theta=270 deg", "azimuth_deg": 270, "roof": "down", "use": ["SP270", "proxy_silhouette_qa"]},
+    {"id": "06", "file": "photo-06.jpg", "view": "Driver side profile, theta=90 deg", "azimuth_deg": 90, "roof": "down", "use": ["K1", "door_outline", "SP090", "proxy_silhouette_qa"]},
+    {"id": "07", "file": "photo-07.jpg", "view": "Front-left three-quarter wide, theta~40 deg", "azimuth_deg": 40, "roof": "down", "use": ["K0", "K0b", "SP045", "proxy"]},
+    {"id": "08", "file": "photo-08.jpg", "view": "Front wheel close-up (20-inch 991 Turbo ten twin-spoke two-tone, silver-grey caliper)", "azimuth_deg": null, "roof": "n/a", "use": ["detail_check_wheel"]},
+    {"id": "09", "file": "photo-09.jpg", "view": "Rear-left three-quarter, theta~145 deg", "azimuth_deg": 145, "roof": "down", "use": ["SP135", "proxy"]},
+    {"id": "10", "file": "photo-10.jpg", "view": "Dead rear, theta=180 deg", "azimuth_deg": 180, "roof": "up", "use": ["SP180_detail_only", "exhaust_check"]},
+    {"id": "11", "file": "photo-11.jpg", "view": "Dead rear elevated, theta=180 deg", "azimuth_deg": 180, "roof": "up", "use": ["SP180_detail_only", "tail_badge_ocr"]},
+    {"id": "12", "file": "photo-12.jpg", "view": "Front-right three-quarter, theta~320 deg", "azimuth_deg": 320, "roof": "down", "use": ["SP315", "proxy"]},
+    {"id": "13", "file": "photo-13.jpg", "view": "Rear-right three-quarter, theta~215 deg", "azimuth_deg": 215, "roof": "up", "use": ["SP225_lower_body_only", "soft_top_colour"]},
+    {"id": "14", "file": "photo-14.jpg", "view": "Front trunk (frunk) open", "azimuth_deg": null, "roof": "n/a", "use": ["unused"]},
+    {"id": "15", "file": "photo-15.jpg", "view": "Steering wheel and five-dial cluster", "azimuth_deg": null, "roof": "n/a", "use": ["PANO_forward"]},
+    {"id": "16", "file": "photo-16.jpg", "view": "Dash, wheel, console and passenger seat from driver side", "azimuth_deg": null, "roof": "down", "use": ["PANO_forward_right", "K3_entry"]},
+    {"id": "17", "file": "photo-17.jpg", "view": "Rear seats and front seat backs", "azimuth_deg": null, "roof": "down", "use": ["PANO_rear"]},
+    {"id": "18", "file": "photo-18.jpg", "view": "Front seats and inner door panel from passenger side", "azimuth_deg": null, "roof": "down", "use": ["PANO_left", "K2_cabin"]},
+    {"id": "19", "file": "photo-19.jpg", "view": "Centre console, PDK shifter and Carrera trim", "azimuth_deg": null, "roof": "n/a", "use": ["PANO_down"]},
+    {"id": "20", "file": "photo-20.jpg", "view": "PCM navigation screen and hard climate keys", "azimuth_deg": null, "roof": "n/a", "use": ["PANO_forward_detail"]}
+  ],
+  "gaps": [
+    "Driver's door open seen from outside (inner door panel, sill, hinge area)",
+    "Cabin seen from exact centre point between front seats",
+    "Top-down exterior view",
+    "Any real motion (door swing, camera walk-around)"
+  ]
+}

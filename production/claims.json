@@ -1,0 +1,107 @@
+{
+  "subject": "2014 Porsche 911 Carrera Cabriolet — Hosted by Wilberto (Left Key Society)",
+  "listing_url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+  "retrieved_at": "2026-11-30",
+  "brand_verification": {
+    "brand": "Left Key Society",
+    "verified_sources": [
+      "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "https://www.youtube.com/@LeftKeySociety"
+    ],
+    "logo_found": false,
+    "treatment": "Text wordmark only (LEFT KEY SOCIETY); no invented emblem or monogram."
+  },
+  "claims": [
+    {
+      "id": "host_name",
+      "wording": "Hosted by Wilberto",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "all_star_host",
+      "wording": "All-Star Host on Turo",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "rating",
+      "wording": "5.0 rating from 71 ratings",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "car_trips",
+      "wording": "73 trips on this 2014 Porsche 911 Carrera Cabriolet",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "host_trips_and_tenure",
+      "wording": "1,346 trips and 7 years of hosting on Turo",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "vehicle_basics",
+      "wording": "4 seats, premium gas, 23 MPG, automatic transmission",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "location",
+      "wording": "Pickup and return in Worcester, MA 01610",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "features",
+      "wording": "Heated seats, GPS, Bluetooth, AUX input, toll pass, brake assist, snow tires",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "age_requirement",
+      "wording": "Drivers must be 25 or older",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "cancellation_and_insurance",
+      "wording": "Free cancellation; insurance provided via Travelers",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "unlimited_miles_extra",
+      "wording": "Unlimited miles extra available at $99 per trip",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": true
+    },
+    {
+      "id": "sample_three_day_price",
+      "wording": "$1,120 for sample three-day dates (date-dependent — never publish per D8 / §2.3)",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": false
+    },
+    {
+      "id": "sample_included_distance",
+      "wording": "600 miles included for sample three-day dates (date-dependent — never publish per §2.3)",
+      "url": "https://turo.com/us/en/car-rental/united-states/worcester-ma/porsche/911/3263632",
+      "retrieved_at": "2026-11-30",
+      "publish": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Text readability throughout moving backgrounds
+
+Owner correction, Just Tumble, 2026-09-30: cobalt “Big brave” merged with a child's cobalt shirt. The opening image was insufficient evidence of legibility. Responsive crops and the subject's later standing pose moved similar-colored detail into the text area.
+
+Inspect opening, contact/action, final hold and reverse states at wide, narrow desktop, tablet, and mobile dimensions. Include tall and short aspect ratios and resizing an already loaded player. Evaluate each line of text and CTA against the actual composited frame, not merely its CSS color or the poster. Reserve negative space for the union of the subject's positions throughout the shot; preserve faces, hands, product details and causal contact points.
+
+Choose the least intrusive solution appropriate to the brand:
+1. Fix geometry first: responsive crop, copy width, modest type scaling or repositioning. On narrow layouts, separate copy and action vertically within the hero. Do not shrink readable type until it disappears.
+2. If needed, apply subtle feathered light or dark grading that belongs to the scene and preserves the image/video's continuity. Fade it out before important subject detail. Keep it pointer-inert. Avoid a visible rectangle, broad washed-out face, heavy shadow or glowing letter outline.
+3. If the scene still cannot provide a stable safe region, revise the crop, composition, copy placement, or media choice—or put the words outside the image/video. Never add a separate solid, translucent, glass, colored or rectangular text backdrop over landing-page media. This owner prohibition supersedes the earlier panel fallback, even if a design reference uses such a panel.
+4. Prefer a stable treatment across the whole shot. If strength must change, interpolate smoothly; never flicker colors or jump text positions to chase the subject.
+
+Validate the exact rendered end frame and worst overlap frame, support text/buttons as well as headline, reverse scrolling, poster fallback, motion preference and live resize. CSS breakpoints and canvas crop calculations must agree after resize. Save before/after evidence and retain full animation. Do not regenerate or alter film when a layout fix suffices. Do not impose Just Tumble's cream fade or typography on unrelated brands. This is a composition and legibility rule, not a universal visual preset.
+
+## Individual reveal pacing
+Owner correction: do not reveal an entire hero in the first swipe. Give headline lines, support copy, category labels, CTA and supporting links separate scroll intervals spread across the film. Use restrained, concept-specific entrances (e.g. a line rising into place, supporting copy easing sideways, sequential labels). Reserve a completed-layout hold before releasing the pin. Keep geometry stable, keep hidden links inert, and reverse deterministically. Avoid timer-only cascades that all fire after one scroll threshold. Test an ordinary first swipe: it should expose only the opening beat(s), not the whole composition. A deliberate large jump/direct navigation can skip ahead; do not trap scrolling or promise a device-independent swipe count. Reduced motion shows the complete usable layout.

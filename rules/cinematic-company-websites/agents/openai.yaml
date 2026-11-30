@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cinematic Company Websites"
+  short_description: "Reference-led scroll cinema and realistic brand media"
+  default_prompt: "Use $cinematic-company-websites to create a company-specific scroll-film website with realistic media and sourced trust content."
