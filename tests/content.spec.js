@@ -7,7 +7,7 @@ const LISTING_URL = 'https://turo.com/us/en/car-rental/united-states/worcester-m
 test('with JavaScript disabled, all published facts and Reserve link are readable', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
-  await page.goto('/');
+  await page.goto('./');
   const text = await page.locator('body').innerText();
 
   // Verify core published claims from production/claims.json
@@ -27,14 +27,14 @@ test('with JavaScript disabled, all published facts and Reserve link are readabl
 test('with reduced motion requested, below-film content is immediately reachable', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.locator('#the-car')).toBeVisible();
   await expect(page.locator('#reserve')).toBeVisible();
   await ctx.close();
 });
 
 test('every Turo link points strictly to the listing URL or its #reviews anchor', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   const hrefs = await page.locator('a[href*="turo.com"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   expect(hrefs.length).toBeGreaterThanOrEqual(3);
   for (const href of hrefs) {

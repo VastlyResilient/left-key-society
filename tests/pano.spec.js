@@ -11,7 +11,7 @@ async function scrollToP(page, p) {
 }
 
 test('cabin plateau activates panorama, horizontal drag rotates yaw, filmstrip updates view', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await scrollToP(page, 0.55);
 
   const canvas = page.locator('[data-pano-canvas]');
@@ -43,7 +43,7 @@ test('cabin plateau activates panorama, horizontal drag rotates yaw, filmstrip u
 });
 
 test('vertical swipe on cabin canvas preserves native page scroll (touch-action: pan-y)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await scrollToP(page, 0.55);
   const touchAction = await page.locator('[data-pano-canvas]').evaluate((el) => getComputedStyle(el).touchAction);
   expect(touchAction).toContain('pan-y');

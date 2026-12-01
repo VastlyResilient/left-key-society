@@ -3,7 +3,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { defineConfig, devices } from '../../node_modules/@playwright/test/index.mjs';
 
-const CHROME_BIN = path.join(os.homedir(), 'Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
+const CHROME_BIN = [
+  path.join(os.homedir(), 'Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'),
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].find((p) => fs.existsSync(p));
 const WEBKIT_BIN = path.join(os.homedir(), 'Library/Caches/ms-playwright/webkit-2370/pw_run.sh');
 
 const REMOTE_URL = process.env.BASE_URL || '';
@@ -33,7 +36,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 900 },
-        launchOptions: fs.existsSync(CHROME_BIN) ? { executablePath: CHROME_BIN } : {},
+        launchOptions: CHROME_BIN ? { executablePath: CHROME_BIN, args: ['--no-first-run', '--disable-sync', '--disable-background-networking'] } : { channel: 'chrome' },
       },
     },
     {
@@ -42,7 +45,7 @@ export default defineConfig({
         ...devices['Pixel 7'],
         viewport: { width: 390, height: 844 },
         hasTouch: true,
-        launchOptions: fs.existsSync(CHROME_BIN) ? { executablePath: CHROME_BIN } : {},
+        launchOptions: CHROME_BIN ? { executablePath: CHROME_BIN, args: ['--no-first-run', '--disable-sync', '--disable-background-networking'] } : { channel: 'chrome' },
       },
     },
     {

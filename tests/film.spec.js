@@ -11,7 +11,7 @@ async function scrollToP(page, p) {
 }
 
 test('at scroll zero only wordmark and Reserve are visible', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForTimeout(300);
 
   const visibleTexts = await page.evaluate(() => {
@@ -47,7 +47,7 @@ test('at scroll zero only wordmark and Reserve are visible', async ({ page }) =>
 });
 
 test('scroll positions map currentTime within timeline going down and back up', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForFunction(() => Boolean(window.__LKS));
 
   for (const p of [0.04, 0.18, 0.34, 0.46, 0.78, 0.46, 0.18, 0.0]) {
@@ -71,7 +71,7 @@ test('scroll positions map currentTime within timeline going down and back up', 
 });
 
 test('crossing p=0.74 swaps film A for film B cleanly without S2/S3 flash', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForFunction(() => Boolean(window.__LKS));
   await scrollToP(page, 0.70);
   const before = await page.evaluate(() => window.__LKS.film.getActiveFilm());
@@ -89,7 +89,7 @@ test('crossing p=0.74 swaps film A for film B cleanly without S2/S3 flash', asyn
 });
 
 test('stopping scroll for 1.5s holds playhead and lettering steady (zero autoplay drift)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await scrollToP(page, 0.16);
   const snap1 = await page.evaluate(() => ({
     t: document.querySelector('[data-film="A"]').currentTime,
@@ -106,7 +106,7 @@ test('stopping scroll for 1.5s holds playhead and lettering steady (zero autopla
 
 test('with video requests blocked, poster and Reserve remain visible and reachable', async ({ page }) => {
   await page.route('**/*.mp4', (route) => route.abort());
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForTimeout(300);
   await expect(page.locator('[data-poster]')).toBeVisible();
   const reserve = page.locator('[data-reserve-link]').first();
@@ -115,7 +115,7 @@ test('with video requests blocked, poster and Reserve remain visible and reachab
 });
 
 test('End then Home restores valid opening stage state', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.keyboard.press('End');
   await page.waitForTimeout(300);
   await page.keyboard.press('Home');

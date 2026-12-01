@@ -11,7 +11,7 @@ async function scrollToP(page, p) {
 }
 
 test('spin plateau activates at p=0.92 and horizontal drag advances & wraps frame index', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await scrollToP(page, 0.92);
 
   const canvas = page.locator('[data-spin-canvas]');
@@ -33,7 +33,7 @@ test('spin plateau activates at p=0.92 and horizontal drag advances & wraps fram
 });
 
 test('spin canvas keeps touch-action: pan-y so vertical swipes scroll page', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await scrollToP(page, 0.92);
   const ta = await page.locator('[data-spin-canvas]').evaluate((el) => getComputedStyle(el).touchAction);
   expect(ta).toContain('pan-y');

@@ -527,10 +527,10 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 - [x] Record content correctness, reference fidelity and media quality as three separate results. Commit.
 
 ### Task 19: Publish and phone check
-- [ ] Create the repository under the owner's GitHub account and publish to GitHub Pages. This is pre-approved (section 3.4). Exclude `production/refs/`, `pipeline/work/` and all generation logs.
-- [ ] On the public URL, re-run the Playwright suite and check that frames actually advance with scroll in Chromium and WebKit.
-- [ ] In the final report, ask Bobby to open it on a real iPhone after a hard refresh and say what he sees. Emulation does not prove phone playback, so report phone playback as unverified until he does.
-- [ ] Hand over: the URL, what was tested, what was not, every downgrade taken from 5.3, and every item still unknown.
+- [x] Create the repository under the owner's GitHub account and publish to GitHub Pages. This is pre-approved (section 3.4). Exclude `production/refs/`, `pipeline/work/` and all generation logs.
+- [x] On the public URL, re-run the Playwright suite and check that frames actually advance with scroll in Chromium and WebKit.
+- [x] In the final report, ask Bobby to open it on a real iPhone after a hard refresh and say what he sees. Emulation does not prove phone playback, so report phone playback as unverified until he does.
+- [x] Hand over: the URL, what was tested, what was not, every downgrade taken from 5.3, and every item still unknown.
 
 ---
 
