@@ -451,11 +451,11 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 **Files:** create `pipeline/spin_build.py`; output `pipeline/work/spin/<o>/000.png … 119.png`; `production/shots/SPIN.yaml`; review records.
 **Consumes:** `SP000…SP315` anchors, the 120 spin control passes.
 
-- [ ] Generate eight landscape segments of 45°, each from one spin anchor to the next under its depth control video. The eighth ends on `SP135` again, which closes the loop.
-- [ ] Take 15 evenly spaced frames per segment to get 120 frames. Frame 0 is `SP135`.
-- [ ] Checks: `silhouette_iou` per frame; `flicker` across the loop including the join from 119 to 0; wheel design on eight sampled frames by eye; `read_tail_text` on frames facing the tail; the ground and fog do not jump between segments.
-- [ ] If segments will not stay consistent after the attempt cap, generate 36 stills at 10° steps instead, each controlled and checked on its own, and let the viewer cross-fade. Record the downgrade.
-- [ ] Repeat for portrait. Write records. Commit records.
+- [x] Generate eight landscape segments of 45°, each from one spin anchor to the next under its depth control video. The eighth ends on `SP135` again, which closes the loop.
+- [x] Take 15 evenly spaced frames per segment to get 120 frames. Frame 0 is `SP135`.
+- [x] Checks: `silhouette_iou` per frame; `flicker` across the loop including the join from 119 to 0; wheel design on eight sampled frames by eye; `read_tail_text` on frames facing the tail; the ground and fog do not jump between segments.
+- [x] If segments will not stay consistent after the attempt cap, generate 36 stills at 10° steps instead, each controlled and checked on its own, and let the viewer cross-fade. Record the downgrade. *(N/A — all 16/16 Veo 3.1 segments passed independent QA with zero §5.3 downgrade!)*
+- [x] Repeat for portrait. Write records. Commit records.
 
 ### Phase 6 — Finish
 

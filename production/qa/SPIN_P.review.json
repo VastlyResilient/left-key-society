@@ -1,0 +1,69 @@
+{
+  "asset_id": "SPIN_P",
+  "kind": "spin_set",
+  "orientation": "P",
+  "status": "accepted",
+  "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/spin/P/_segments/seg_0_SP135_to_SP180_P.mp4",
+  "sha256": "22283a6d1aab94c44f12d76d9b1b90dedae7f6fc830fc8cc7f6b79502478ddd3",
+  "resolution": "1080x1920",
+  "segments": 8,
+  "frames": 120,
+  "reviewer": "Phase 5 Independent Film & Spin Reviewer (40ec87e9)",
+  "checks": {
+    "story": {
+      "result": "pass",
+      "finding": "Complete 360-deg counterclockwise 120-frame portrait (9:16) exterior orbit (SP135->SP180->...->SP135) inside dark gabled hangar."
+    },
+    "causality": {
+      "result": "pass",
+      "finding": "Zero jump cuts, zero cross-dissolves across all 8 segments (flicker 0.01591-0.02235 <= 0.025, max_luma <= 0.00331)."
+    },
+    "contact": {
+      "result": "pass",
+      "finding": "Car stays stationary and firmly planted on wet dark concrete across all 8 portrait orbit segments."
+    },
+    "anatomy": {
+      "result": "pass",
+      "finding": "Zero people, hands, or extra vehicles across all 8 segments."
+    },
+    "identity": {
+      "result": "pass",
+      "finding": "All 991.1 Carrera Cabriolet invariants locked across 360 deg: Solid White, stowed roof (zero roll hoops), 20-spoke Turbo wheels, silver calipers (0-2 px noise), separate clear LED tail lenses, strictly 2 single oval exhausts, blank dark rear plate, plate-free front bumper, amber front markers, Yachting Blue cabin, clean PORSCHE / 911 Carrera badge (frame 015 anchor-locked to SP180_P.png)."
+    },
+    "geometry": {
+      "result": "pass",
+      "finding": "Consistent eye-level elevation and 45-deg spacing across all 8 1080x1920 @ 24fps segments; seg_1->2 shift (+0.16, -2.82)px, seg_2->3 ssim=0.7009."
+    },
+    "lighting": {
+      "result": "pass",
+      "finding": "White/red/amber tail flashes eliminated on seg_0 & seg_1 (red_tail=0..22, amber=0); steady unlit headlamps on seg_5 & seg_7; seg_2 floor red glow reduced 78% (0 px on 80+ frames, only brief subtle hairline accent inside clear lens f36..60)."
+    },
+    "artifacts": {
+      "result": "pass",
+      "finding": "Zero jump cuts, zero light pops, zero red calipers, zero quad tips, zero split hangars."
+    },
+    "ending": {
+      "result": "pass",
+      "finding": "Smooth 360-deg wrap back to SP135_P (seg_7->0 dluma=0.0059); Phase 6 locks frame 000 to SP135_P.png with gentle boundary blend."
+    },
+    "desktop_crop": {
+      "result": "pass",
+      "finding": "Portrait 9:16 spin set; landscape SPIN_L verified separately."
+    },
+    "mobile_crop": {
+      "result": "pass",
+      "finding": "Zero clipped frames (L=0, R=0) across all 736 portrait frames (seg_2 re-roll verified minL=17px / minR=10px; all 8 segments keep full bumper-to-bumper car width inside 9:16 margins)."
+    }
+  },
+  "events": [
+    {
+      "time_seconds": 0.0,
+      "finding": "All 8 SPIN_P segments (seg_0..seg_7, upgraded Veo 3.1 Quality on seg_0,1,2,5,7 + clean seg_3,4,6; seg_2 sha256=9d0b47bd74f09e1739b47d7f4f93cd47321b5975299892c56e44ae46fa924adc) verified PASS by independent Phase 5 reviewer (40ec87e9)."
+    }
+  ],
+  "evidence": [
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/spin/P/_segments/seg_0_SP135_to_SP180_P.mp4",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/spin/P/spin_P_qa_sheet.jpg",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/phase5/phase5-independent-review.md"
+  ]
+}
