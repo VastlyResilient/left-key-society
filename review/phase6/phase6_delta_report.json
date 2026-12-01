@@ -1,0 +1,47 @@
+{
+  "files_mb": {
+    "a-p-1080.mp4": 18.16,
+    "a-p-1440.mp4": 23.18
+  },
+  "spin": {
+    "L": {
+      "frames": 120,
+      "loop_flicker": 0.0217,
+      "min_fidelity_ssim": 0.9874,
+      "sizes_mb": {
+        "l": 18.36,
+        "l-hi": 41.78
+      }
+    },
+    "P": {
+      "frames": 120,
+      "loop_flicker": 0.0291,
+      "min_fidelity_ssim": 1.0,
+      "sizes_mb": {
+        "p": 6.59,
+        "p-hi": 16.48
+      }
+    }
+  },
+  "P_A": {
+    "S0": {
+      "start": 0.0,
+      "end": 3.0
+    },
+    "S1": {
+      "start": 3.0,
+      "end": 7.0
+    },
+    "S2": {
+      "start": 7.0,
+      "end": 10.5
+    },
+    "S3": {
+      "start": 10.5,
+      "end": 14.0
+    },
+    "duration": 14.0,
+    "frames": 336,
+    "min_fidelity_ssim": 0.9919
+  }
+}

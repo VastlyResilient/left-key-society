@@ -106,5 +106,23 @@ At true `p = 0.00` (`scrollY = 0`), **ONLY** the centre wordmark (`LEFT KEY SOCI
 
 ---
 
-## 6. Exported Asset Size Record (Updated in Task 13)
-*Pending Phase 6 (Task 13).*
+## 6. Exported Asset Size Record (Verified in Task 13)
+
+All delivery assets graded under one unified nocturnal studio grade + restrained grain pass (`pipeline/colab_phase6_finish.py` + `pipeline/colab_phase6_delta.py`), inspected by eye at native display size (`review/phase6/eye_*.jpg`, zero softness/blocking/banding), and verified `h264 / yuv420p / 24 fps / -g 12 / +faststart / -an (zero audio)`:
+
+| Asset | Resolution / Format | Size | Fidelity / QA Metric |
+|---|---|---:|---|
+| `assets/film/a-l-1440.mp4` | `2560×1440` · H.264 · `14.0s` (`336f`) | `30.82 MB` | `min_fidelity_ssim = 0.9955` |
+| `assets/film/a-l-2160.mp4` | `3840×2160` · H.264 · `14.0s` (`336f`) | `46.29 MB` | `min_fidelity_ssim = 0.9955` |
+| `assets/film/b-l-1440.mp4` | `2560×1440` · H.264 · `4.0s` (`96f`) | `11.07 MB` | `min_fidelity_ssim = 0.9968` |
+| `assets/film/b-l-2160.mp4` | `3840×2160` · H.264 · `4.0s` (`96f`) | `16.57 MB` | `min_fidelity_ssim = 0.9968` |
+| `assets/film/a-p-1080.mp4` | `1080×1920` · H.264 · `14.0s` (`336f`) | `18.16 MB` | `min_fidelity_ssim = 0.9919` (upgraded `S2_P`) |
+| `assets/film/a-p-1440.mp4` | `1440×2560` · H.264 · `14.0s` (`336f`) | `23.18 MB` | `min_fidelity_ssim = 0.9919` (upgraded `S2_P`) |
+| `assets/film/b-p-1080.mp4` | `1080×1920` · H.264 · `4.0s` (`96f`) | `6.07 MB` | `min_fidelity_ssim = 0.9934` |
+| `assets/film/b-p-1440.mp4` | `1440×2560` · H.264 · `4.0s` (`96f`) | `7.78 MB` | `min_fidelity_ssim = 0.9934` |
+| `assets/film/poster-{l,p}.{avif,jpg}` | `2560×1440` / `1080×1920` · AVIF + JPEG | `1.71 MB` total | AVIF `379 KB` / `234 KB`; JPEG fallback `698 KB` / `403 KB` |
+| `assets/stills/r1-{l,p}, r2-{l,p}.{avif,jpg}` | `3840×2160` / `2160×3840` · AVIF + JPEG | `8.16 MB` total | 4K rest-stop stills (`avif: true`) + pre-blurred `backdrop-blur-{l,p}.jpg` (`37 KB` / `31 KB`) |
+| `assets/spin/l/` & `assets/spin/l-hi/` | `120f` WebP (`1600×900` & `2560×1440`) | `18.36 MB` / `41.78 MB` | `loop_flicker = 0.0217`, `min_fidelity_ssim = 0.9874` |
+| `assets/spin/p/` & `assets/spin/p-hi/` | `120f` WebP (`720×1280` & `1080×1920`) | `6.59 MB` / `16.48 MB` | `loop_flicker = 0.0291`, `min_fidelity_ssim = 1.0000` |
+| `assets/pano/` (`equirect.jpg`, `2048/`, `4096/`, 5 thumbs) | `4096×2048` + 6×`2048²` + 6×`4096²` JPEG | `15.65 MB` total | Unified nocturnal grade; 5 preset thumbs `20–29 KB` |
+| **Total `assets/` payload** | All release media | **`268.59 MB`** | Every file `< 50 MB`; well under GitHub Pages `1,024 MB` limit |

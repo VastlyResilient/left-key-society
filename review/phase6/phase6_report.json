@@ -1,0 +1,145 @@
+{
+  "files_mb": {
+    "a-l-1440.mp4": 30.82,
+    "a-l-2160.mp4": 46.29,
+    "b-l-1440.mp4": 11.07,
+    "b-l-2160.mp4": 16.57,
+    "a-p-1080.mp4": 17.97,
+    "a-p-1440.mp4": 22.92,
+    "b-p-1080.mp4": 6.07,
+    "b-p-1440.mp4": 7.78
+  },
+  "stills": {
+    "L": {
+      "poster": {
+        "jpg_kb": 697.7,
+        "avif_kb": 379.3,
+        "avif_ok": true,
+        "fidelity_ssim": 0.9925
+      },
+      "r1": {
+        "jpg_kb": 1397.0,
+        "avif_kb": 668.6,
+        "avif_ok": true,
+        "fidelity_ssim": 0.9939
+      },
+      "r2": {
+        "jpg_kb": 1593.6,
+        "avif_kb": 894.9,
+        "avif_ok": true,
+        "fidelity_ssim": 0.9921
+      },
+      "backdrop_blur_kb": 37.1
+    },
+    "P": {
+      "poster": {
+        "jpg_kb": 402.7,
+        "avif_kb": 233.9,
+        "avif_ok": true,
+        "fidelity_ssim": 0.9722
+      },
+      "r1": {
+        "jpg_kb": 1221.7,
+        "avif_kb": 623.2,
+        "avif_ok": true,
+        "fidelity_ssim": 0.9951
+      },
+      "r2": {
+        "jpg_kb": 1244.7,
+        "avif_kb": 634.6,
+        "avif_ok": true,
+        "fidelity_ssim": 0.9953
+      },
+      "backdrop_blur_kb": 31.3
+    }
+  },
+  "spin": {
+    "L": {
+      "frames": 120,
+      "loop_flicker": 0.0252,
+      "min_fidelity_ssim": 0.9874,
+      "sizes_mb": {
+        "l": 18.47,
+        "l-hi": 41.94
+      }
+    },
+    "P": {
+      "frames": 120,
+      "loop_flicker": 0.0284,
+      "min_fidelity_ssim": 1.0,
+      "sizes_mb": {
+        "p": 6.82,
+        "p-hi": 16.66
+      }
+    }
+  },
+  "timeline": {
+    "fps": 24,
+    "avif": true,
+    "spin_tiers": true,
+    "L": {
+      "A": {
+        "S0": {
+          "start": 0.0,
+          "end": 3.0
+        },
+        "S1": {
+          "start": 3.0,
+          "end": 7.0
+        },
+        "S2": {
+          "start": 7.0,
+          "end": 10.5
+        },
+        "S3": {
+          "start": 10.5,
+          "end": 14.0
+        },
+        "duration": 14.0,
+        "frames": 336,
+        "min_fidelity_ssim": 0.9955
+      },
+      "B": {
+        "S5": {
+          "start": 0.0,
+          "end": 4.0
+        },
+        "duration": 4.0,
+        "frames": 96,
+        "min_fidelity_ssim": 0.9968
+      }
+    },
+    "P": {
+      "A": {
+        "S0": {
+          "start": 0.0,
+          "end": 3.0
+        },
+        "S1": {
+          "start": 3.0,
+          "end": 7.0
+        },
+        "S2": {
+          "start": 7.0,
+          "end": 10.5
+        },
+        "S3": {
+          "start": 10.5,
+          "end": 14.0
+        },
+        "duration": 14.0,
+        "frames": 336,
+        "min_fidelity_ssim": 0.9923
+      },
+      "B": {
+        "S5": {
+          "start": 0.0,
+          "end": 4.0
+        },
+        "duration": 4.0,
+        "frames": 96,
+        "min_fidelity_ssim": 0.9934
+      }
+    }
+  }
+}

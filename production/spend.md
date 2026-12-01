@@ -1,6 +1,6 @@
 # Production Spend Log — Left Key Society
 
-Running total: **\$8.82** (90 logged entries across Phase 0, Task 8 bake-off, Task 9 Gate G3 24/24 anchors, and Task 10 Gate G4 cabin 360° panorama)
+Running total: **\$8.82** (92 logged entries across Phase 0, Task 8 bake-off, Task 9 Gate G3 24/24 anchors, Task 10 Gate G4 cabin 360° panorama, Phase 5 Tasks 11–12 Veo 3.1 film/spin generation on Google Flow ULTRA, and Phase 6 Colab T4 finishing)
 
 | Date (UTC) | Asset / Task | Provider / Model | Estimate (USD) | Actual (USD) | Status | Receipt / Notes |
 |---|---|---|---:|---:|---|---|
@@ -94,3 +94,5 @@ Running total: **\$8.82** (90 logged entries across Phase 0, Task 8 bake-off, Ta
 | 2026-11-30 11:50 | Task9_10 fix K2_P_cand2 | xai:grok-imagine-image-2.0 | \$0.0700 | \$0.0700 | generated | xai_direct 1584x2816 33.92s |
 | 2026-11-30 11:50 | Task9_10 fix SP225_L | xai:grok-imagine-image-2.0 | \$0.0700 | \$0.0700 | generated | xai_direct 2816x1584 39.95s |
 | 2026-11-30 11:52 | Task9 G3final SP225_P | xai:grok-imagine-image-2.0 | \$0.0700 | \$0.0700 | generated | xai_direct 1584x2816 36.43s |
+| 2026-12-01 | Tasks 11–12 (10 film clips + 16 spin segments + re-rolls) | Google Flow ULTRA (`Veo 3.1 - Quality` & `Veo 3.1 - Fast`) | \$0.0000 | \$0.0000 | accepted | Included in Bobby's existing Google Flow ULTRA subscription (`2,820 -> 190` credits remaining; zero extra API charges) |
+| 2026-12-01 | Task 13 (Phase 6 grading, 4K upscaling, H.264/AVIF/WebP encode) | Google Colab Tesla T4 worker | \$0.0000 | \$0.0000 | accepted | Included in Bobby's existing Google Colab session |

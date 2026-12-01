@@ -1,0 +1,69 @@
+{
+  "fps": 24,
+  "avif": true,
+  "spin_tiers": true,
+  "L": {
+    "A": {
+      "S0": {
+        "start": 0.0,
+        "end": 3.0
+      },
+      "S1": {
+        "start": 3.0,
+        "end": 7.0
+      },
+      "S2": {
+        "start": 7.0,
+        "end": 10.5
+      },
+      "S3": {
+        "start": 10.5,
+        "end": 14.0
+      },
+      "duration": 14.0,
+      "frames": 336,
+      "min_fidelity_ssim": 0.9955
+    },
+    "B": {
+      "S5": {
+        "start": 0.0,
+        "end": 4.0
+      },
+      "duration": 4.0,
+      "frames": 96,
+      "min_fidelity_ssim": 0.9968
+    }
+  },
+  "P": {
+    "A": {
+      "S0": {
+        "start": 0.0,
+        "end": 3.0
+      },
+      "S1": {
+        "start": 3.0,
+        "end": 7.0
+      },
+      "S2": {
+        "start": 7.0,
+        "end": 10.5
+      },
+      "S3": {
+        "start": 10.5,
+        "end": 14.0
+      },
+      "duration": 14.0,
+      "frames": 336,
+      "min_fidelity_ssim": 0.9919
+    },
+    "B": {
+      "S5": {
+        "start": 0.0,
+        "end": 4.0
+      },
+      "duration": 4.0,
+      "frames": 96,
+      "min_fidelity_ssim": 0.9934
+    }
+  }
+}

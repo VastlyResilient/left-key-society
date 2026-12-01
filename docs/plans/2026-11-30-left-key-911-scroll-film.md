@@ -463,11 +463,11 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 **Files:** create `pipeline/finish.py`, `pipeline/encode.sh`; output everything under `assets/`; write `assets/film/timeline.json`.
 **Produces:** `timeline.json`: for film A and film B, per orientation, each shot's start and end time in seconds, exact to the frame.
 
-- [ ] Upscale clip frames and spin frames to the delivery sizes under the fidelity lock. Re-run the wheel, tail and cabin checks on upscaled frames.
-- [ ] Apply one grade to everything (clips, stills, spin, panorama), then one restrained grain pass at delivery size.
-- [ ] Encode film A and film B: H.264, yuv420p, keyframe every 12 frames, faststart, no audio. Landscape at 2560×1440 and 3840×2160. Portrait at 1080×1920 and 1440×2560.
-- [ ] Export posters, rest-stop stills (AVIF with JPEG fallback), spin frames (WebP, two tiers), cubemap faces (2048 and 4096).
-- [ ] Check every exported file by eye at its real display size for softness, blocking and banding. Record sizes in `DESIGN.md`. Commit assets.
+- [x] Upscale clip frames and spin frames to the delivery sizes under the fidelity lock. Re-run the wheel, tail and cabin checks on upscaled frames.
+- [x] Apply one grade to everything (clips, stills, spin, panorama), then one restrained grain pass at delivery size.
+- [x] Encode film A and film B: H.264, yuv420p, keyframe every 12 frames, faststart, no audio. Landscape at 2560×1440 and 3840×2160. Portrait at 1080×1920 and 1440×2560.
+- [x] Export posters, rest-stop stills (AVIF with JPEG fallback), spin frames (WebP, two tiers), cubemap faces (2048 and 4096).
+- [x] Check every exported file by eye at its real display size for softness, blocking and banding. Record sizes in `DESIGN.md`. Commit assets.
 
 ### Phase 7 — Site
 

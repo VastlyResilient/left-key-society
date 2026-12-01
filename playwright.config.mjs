@@ -6,21 +6,27 @@ import { defineConfig, devices } from '../../node_modules/@playwright/test/index
 const CHROME_BIN = path.join(os.homedir(), 'Library/Caches/ms-playwright/chromium-1248/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
 const WEBKIT_BIN = path.join(os.homedir(), 'Library/Caches/ms-playwright/webkit-2370/pw_run.sh');
 
+const REMOTE_URL = process.env.BASE_URL || '';
+
 export default defineConfig({
   testDir: './tests',
   testMatch: '*.spec.js',
-  timeout: 45_000,
+  timeout: REMOTE_URL ? 60_000 : 45_000,
   retries: 0,
   use: {
-    baseURL: 'http://127.0.0.1:4281',
+    baseURL: REMOTE_URL || 'http://127.0.0.1:4281',
     trace: 'off',
   },
-  webServer: {
-    command: 'node tests/serve-range.mjs . 4281',
-    url: 'http://127.0.0.1:4281',
-    reuseExistingServer: true,
-    timeout: 15_000,
-  },
+  ...(REMOTE_URL
+    ? {}
+    : {
+        webServer: {
+          command: 'node tests/serve-range.mjs . 4281',
+          url: 'http://127.0.0.1:4281',
+          reuseExistingServer: true,
+          timeout: 15_000,
+        },
+      }),
   projects: [
     {
       name: 'chromium-desktop',
