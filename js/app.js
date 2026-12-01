@@ -77,18 +77,10 @@ function applyMotionPreference(reduced) {
 }
 
 async function boot() {
-  await filmController.initFilm();
-  initPano();
-  initSpin();
-
-  // Honor explicit saved reduced-motion override if set, else default to automatic scroll film
+  // Wire UI, scroll listeners, and read-only hooks IMMEDIATELY (never block first paint on network fetch!)
   let saved = null;
   try { saved = localStorage.getItem('lks_reduced_motion'); } catch (_) {}
-  if (saved === '1') {
-    applyMotionPreference(true);
-  } else {
-    applyMotionPreference(false);
-  }
+  applyMotionPreference(saved === '1');
 
   if (motionBtn) {
     motionBtn.addEventListener('click', () => {
@@ -103,9 +95,7 @@ async function boot() {
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
-  update();
 
-  // Expose read-only inspection hooks for automated Playwright verification
   window.__LKS = {
     getProgress: getProgressFromScroll,
     getStage: () => getStage(getProgressFromScroll()),
@@ -114,6 +104,13 @@ async function boot() {
     getSpinState,
     scrollToProgress,
   };
+
+  initPano();
+  initSpin();
+  update();
+
+  await filmController.initFilm();
+  update();
 }
 
 boot();

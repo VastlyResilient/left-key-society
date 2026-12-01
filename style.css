@@ -309,6 +309,7 @@ body.is-released .topbar {
   line-height: 1.04;
   letter-spacing: -0.03em;
   color: var(--ink);
+  opacity: 0;
 }
 
 .hero-copy__line {

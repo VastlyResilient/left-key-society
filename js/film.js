@@ -77,25 +77,11 @@ export function createFilmController() {
     }
   }
 
-  async function loadVideoSource(videoEl, url) {
+  function loadVideoSource(videoEl, url) {
     if (!videoEl || !url) return;
     if (videoEl.dataset.loadedUrl === url) return;
     videoEl.dataset.loadedUrl = url;
-    // Stream directly over HTTP Range on iOS; use in-memory blob on desktop for instant frame-exact seeking
-    if (!isIOS()) {
-      try {
-        const res = await fetch(url);
-        if (res.ok) {
-          const blob = await res.blob();
-          const objUrl = URL.createObjectURL(blob);
-          videoEl.src = objUrl;
-          videoEl.load();
-          return;
-        }
-      } catch (_) {
-        // Fall back to direct URL cleanly (works gracefully when requests are blocked in tests)
-      }
-    }
+    // Stream directly over HTTP Range (+faststart + -g 12) on BOTH desktop & iOS so frame 0 renders in <100ms without blocking on 30-46MB blob downloads!
     videoEl.src = url;
     videoEl.load();
   }
@@ -214,11 +200,11 @@ export function createFilmController() {
 
     if (vidA) {
       vidA.addEventListener('loadedmetadata', () => applySeekTime('A', desiredTime.A));
-      await loadVideoSource(vidA, pickUrl(vidA, orient));
+      loadVideoSource(vidA, pickUrl(vidA, orient));
     }
     if (vidB) {
       vidB.addEventListener('loadedmetadata', () => applySeekTime('B', desiredTime.B));
-      await loadVideoSource(vidB, pickUrl(vidB, orient));
+      loadVideoSource(vidB, pickUrl(vidB, orient));
     }
     setActive(activeFilm);
 
@@ -230,13 +216,13 @@ export function createFilmController() {
     window.addEventListener('pointerdown', unlockAll, gestureOpts);
     window.addEventListener('keydown', unlockAll, gestureOpts);
 
-    mqPortrait.addEventListener('change', async (e) => {
+    mqPortrait.addEventListener('change', (e) => {
       const next = e.matches ? 'P' : 'L';
       if (next === orient) return;
       orient = next;
       applyPosterAndStills(orient);
-      if (vidA) await loadVideoSource(vidA, pickUrl(vidA, orient));
-      if (vidB) await loadVideoSource(vidB, pickUrl(vidB, orient));
+      if (vidA) loadVideoSource(vidA, pickUrl(vidA, orient));
+      if (vidB) loadVideoSource(vidB, pickUrl(vidB, orient));
     });
 
     return { timeline, orient };

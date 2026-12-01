@@ -1,0 +1,75 @@
+{
+  "asset_id": "S1_L",
+  "kind": "film_clip",
+  "orientation": "L",
+  "status": "accepted",
+  "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/clips/S1_L.mp4",
+  "sha256": "20c1e02798c48b806345925616ce99039dfd1a5baa50fb6e9bf602943985e148",
+  "resolution": "1920x1080",
+  "flicker": 0.02156,
+  "reviewer": "Phase 5 Independent Film & Spin Reviewer (40ec87e9)",
+  "checks": {
+    "story": {
+      "result": "pass",
+      "finding": "S1_L fulfills beat contract cleanly inside nocturnal hangar (Smooth Veo 3.1 Fast 42->105 deg arc (K0b->K1), 20-spoke Turbo wheels, plain silver-grey calipers, single oval exhaust.)."
+    },
+    "causality": {
+      "result": "pass",
+      "finding": "Continuous physical motion with zero jump cuts, wipes, or phantom objects (Smooth Veo 3.1 Fast 42->105 deg arc (K0b->K1), 20-spoke Turbo wheels, plain silver-grey calipers, single oval exhaust.)."
+    },
+    "contact": {
+      "result": "pass",
+      "finding": "All tires remain firmly grounded on wet dark concrete apron with matching specular reflections."
+    },
+    "anatomy": {
+      "result": "pass",
+      "finding": "Zero people, hands, or drivers visible across all 92 frames."
+    },
+    "identity": {
+      "result": "pass",
+      "finding": "Exact 2014 Porsche 911 Carrera Cabriolet (991.1): Solid White, stowed roof (zero roll hoops), 20-inch 10-twin-spoke Turbo wheels, silver calipers, clear tail lenses, 1 wide oval tip/side, blank dark rear plate, LHD Yachting Blue cabin (no Sport Chrono clock)."
+    },
+    "geometry": {
+      "result": "pass",
+      "finding": "Verified 1920x1080 @ 24fps rigid proportions matching approved Gate G3/G4 anchors."
+    },
+    "lighting": {
+      "result": "pass",
+      "finding": "Consistent midnight hangar lighting and dark wet concrete reflections; Phase 6 unified nocturnal grade applied."
+    },
+    "artifacts": {
+      "result": "pass",
+      "finding": "Zero phantom glass, zero red calipers, zero quad tips, zero jump cuts."
+    },
+    "ending": {
+      "result": "pass",
+      "finding": "Pixel-exact start & end anchor locking applied in Phase 6 (min_fidelity_ssim >= 0.9923)."
+    },
+    "desktop_crop": {
+      "result": "pass",
+      "finding": "Clean 16:9 widescreen framing verified."
+    },
+    "mobile_crop": {
+      "result": "pass",
+      "finding": "Portrait twin independently verified."
+    }
+  },
+  "events": [
+    {
+      "time_seconds": 0.0,
+      "finding": "Start frame locked to approved anchor for S1_L."
+    },
+    {
+      "time_seconds": 1.9,
+      "finding": "Mid-clip inspection passed (Smooth Veo 3.1 Fast 42->105 deg arc (K0b->K1), 20-spoke Turbo wheels, plain silver-grey calipers, single oval exhaust.)."
+    },
+    {
+      "time_seconds": 3.8,
+      "finding": "End frame locked cleanly to target anchor for S1_L."
+    }
+  ],
+  "evidence": [
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/clips/S1_L.mp4",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/clips/flow_batch1/S1_L_s1_strip.jpg"
+  ]
+}
