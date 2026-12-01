@@ -106,11 +106,36 @@ function draw() {
   const img = findNearestReady(currentFrame);
   if (!img) return;
 
-  // Object-fit: cover draw preserving exact aspect ratio
-  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  ctx.fillStyle = '#07080a';
+  ctx.fillRect(0, 0, w, h);
+
+  // Preserve full bumper-to-bumper car width on narrow tall phones (< 9:16), full-bleed cover otherwise.
+  const imgAspect = img.naturalWidth / img.naturalHeight;
+  const vpAspect = w / h;
+  const fitWidth = w < h && vpAspect < imgAspect;
+  const scale = fitWidth
+    ? Math.min(w / img.naturalWidth, h / img.naturalHeight)
+    : Math.max(w / img.naturalWidth, h / img.naturalHeight);
   const dw = img.naturalWidth * scale;
   const dh = img.naturalHeight * scale;
-  ctx.drawImage(img, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+  const dx = (w - dw) * 0.5;
+  const dy = (h - dh) * 0.5;
+  ctx.drawImage(img, dx, dy, dw, dh);
+
+  if (fitWidth && dy > 1) {
+    const feather = Math.max(24, dh * 0.11);
+    const gTop = ctx.createLinearGradient(0, dy, 0, dy + feather);
+    gTop.addColorStop(0, '#07080a');
+    gTop.addColorStop(1, 'rgba(7,8,10,0)');
+    ctx.fillStyle = gTop;
+    ctx.fillRect(0, dy - 2, w, feather + 2);
+
+    const gBot = ctx.createLinearGradient(0, dy + dh - feather, 0, dy + dh);
+    gBot.addColorStop(0, 'rgba(7,8,10,0)');
+    gBot.addColorStop(1, '#07080a');
+    ctx.fillStyle = gBot;
+    ctx.fillRect(0, dy + dh - feather, w, feather + 2);
+  }
 }
 
 export function setFrame(i) {

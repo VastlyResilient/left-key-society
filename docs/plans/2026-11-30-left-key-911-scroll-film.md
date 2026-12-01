@@ -520,11 +520,11 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 ### Task 18: Review gates
 **Files:** create `production/parity.md`; update `production/fidelity.md`; create `review/` with captures.
 
-- [ ] Mobile parity ledger: list every desktop motion and interaction, its phone counterpart and the test or capture that proves it.
-- [ ] Capture the opening, each rest stop, the cabin, the spin, and the 25%, 50%, 75% and footer positions on desktop, tablet and phone.
-- [ ] Measure input lag and Safari at 2× with the skill's `scripts/qa-lag.mjs` and `scripts/qa-webkit-ab.mjs`.
-- [ ] A separate agent reviews the rendered site as a visitor, with the reel frames beside it, and reports on fidelity, composition, readability and whether the car ever looks cut out or pasted. Fix what it finds and have it re-check.
-- [ ] Record content correctness, reference fidelity and media quality as three separate results. Commit.
+- [x] Mobile parity ledger: list every desktop motion and interaction, its phone counterpart and the test or capture that proves it.
+- [x] Capture the opening, each rest stop, the cabin, the spin, and the 25%, 50%, 75% and footer positions on desktop, tablet and phone.
+- [x] Measure input lag and Safari at 2× with the skill's `scripts/qa-lag.mjs` and `scripts/qa-webkit-ab.mjs`.
+- [x] A separate agent reviews the rendered site as a visitor, with the reel frames beside it, and reports on fidelity, composition, readability and whether the car ever looks cut out or pasted. Fix what it finds and have it re-check.
+- [x] Record content correctness, reference fidelity and media quality as three separate results. Commit.
 
 ### Task 19: Publish and phone check
 - [ ] Create the repository under the owner's GitHub account and publish to GitHub Pages. This is pre-approved (section 3.4). Exclude `production/refs/`, `pipeline/work/` and all generation logs.

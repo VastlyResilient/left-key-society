@@ -75,8 +75,9 @@ a {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: calc(22px - 8px * var(--settle)) var(--gutter);
-  background: rgba(7, 8, 10, calc(0.94 * var(--settle)));
-  border-bottom: 1px solid rgba(255, 255, 255, calc(0.10 * var(--settle)));
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.28s ease, border-color 0.28s ease;
   pointer-events: none;
 }
 
@@ -193,6 +194,7 @@ body.is-released .topbar {
    ============================================================================ */
 .film-runway {
   position: relative;
+  z-index: 25;
   height: 1000vh;
   background: var(--bg);
 }
@@ -236,6 +238,26 @@ body.is-released .topbar {
   object-position: center;
 }
 
+/* Narrow tall phones (e.g. 390x844 = 0.462 < 9:16 = 0.5625): preserve full bumper-to-bumper car width
+   and softly feather top/bottom edges into #07080a so there is zero side-cropping and zero hard seam. */
+@media (max-aspect-ratio: 9/16) {
+  .stage__poster,
+  .stage__video,
+  .stage__rest {
+    object-fit: contain;
+  }
+  .stage__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, #07080a 0%, #07080a 9.5%, rgba(7, 8, 10, 0) 19%),
+      linear-gradient(to top, #07080a 0%, #07080a 9.5%, rgba(7, 8, 10, 0) 19%);
+  }
+}
+
 .stage__video {
   opacity: 0;
   pointer-events: none;
@@ -275,8 +297,8 @@ body.is-released .topbar {
   z-index: 20;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(7, 8, 10, 0.56) 0%, rgba(7, 8, 10, 0.0) 16%),
-    linear-gradient(to top, rgba(7, 8, 10, 0.84) 0%, rgba(7, 8, 10, 0.42) 24%, rgba(7, 8, 10, 0.0) 46%);
+    linear-gradient(to bottom, rgba(7, 8, 10, 0.58) 0%, rgba(7, 8, 10, 0.0) 16%),
+    linear-gradient(to top, rgba(7, 8, 10, 0.88) 0%, rgba(7, 8, 10, 0.48) 26%, rgba(7, 8, 10, 0.0) 48%);
 }
 
 .stage__hud {
@@ -386,12 +408,17 @@ body.is-released .topbar {
   flex-wrap: wrap;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .cabin-dock__name {
   margin: 0 0 4px;
   font-size: clamp(1.75rem, 3.2vw, 2.75rem);
   font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.025em;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
 }
 
 .cabin-dock__spec {
@@ -487,8 +514,8 @@ body.is-released .topbar {
   outline-offset: 2px;
 }
 .pill--outline {
-  background: rgba(7, 8, 10, 0.45);
-  border-color: rgba(255, 255, 255, 0.36);
+  background: rgba(7, 8, 10, 0.74);
+  border-color: rgba(255, 255, 255, 0.42);
   color: var(--ink);
 }
 .pill--outline:hover,
@@ -530,14 +557,14 @@ body.is-released .topbar {
    ============================================================================ */
 .editorial {
   position: relative;
-  z-index: 40;
-  background: var(--bg);
+  z-index: 20;
+  background: transparent;
 }
 
 .editorial__bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 10;
   background-color: var(--bg);
   background-image:
     linear-gradient(to bottom, rgba(7, 8, 10, 0.80), rgba(7, 8, 10, 0.92)),
@@ -781,6 +808,7 @@ body.is-released .editorial__bg {
     height: 76svh;
   }
   .hero-copy__loc,
+  .hero-copy__title,
   .hero-copy__line,
   .topbar__nav {
     opacity: 1 !important;
@@ -800,6 +828,7 @@ body.is-reduced-motion .stage {
   height: 76svh;
 }
 body.is-reduced-motion .hero-copy__loc,
+body.is-reduced-motion .hero-copy__title,
 body.is-reduced-motion .hero-copy__line,
 body.is-reduced-motion .topbar__nav {
   opacity: 1 !important;

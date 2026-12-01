@@ -4,7 +4,7 @@
   "orientation": "P",
   "status": "accepted",
   "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/clips/S5_P.mp4",
-  "sha256": "41fc8b373c84dadd77cfbffed9e705a690ef54cee8075dd4d95444d224e0a1df",
+  "sha256": "89d46a32400c88cbad416ef266ff332779b662f1e0d0025ff44dc9df0c917a80",
   "resolution": "1080x1920",
   "flicker": 0.01953,
   "reviewer": "Phase 5 Independent Film & Spin Reviewer (40ec87e9)",
@@ -15,7 +15,7 @@
     },
     "causality": {
       "result": "pass",
-      "finding": "Continuous physical motion with zero jump cuts, wipes, or phantom objects (Veo 3.1 Quality smooth unbroken single-take portrait orbit (K1_P->SP135_P), zero cuts/wipes, crisp PORSCHE badge, uncropped margins.)."
+      "finding": "Zero cuts, zero alpha cross-dissolves, zero ghosting: rebuilt from unbroken single-take Veo 3.1 Quality 105-to-135-deg portrait arc (seg_7[44..91]) locked to SP135_P on frame 95."
     },
     "contact": {
       "result": "pass",
@@ -66,6 +66,10 @@
     {
       "time_seconds": 3.8,
       "finding": "End frame locked cleanly to target anchor for S5_P."
+    },
+    {
+      "time_seconds": 2.0,
+      "finding": "Task 18 re-audit fix: replaced dissolved midpoint with unbroken single-take Veo 3.1 Quality 105->135 deg arc (zero double-exposure ghosting)."
     }
   ],
   "evidence": [

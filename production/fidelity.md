@@ -17,3 +17,17 @@ Tracks side-by-side layout, motion, typography, and mobile parity fidelity again
 - **Previz-Only Placeholders Pending Phases 3–6:**
   - Raw proxy mesh/blockout interior & jagged proxy windshield header in `04-cabin-pano` (replaced completely by photoreal AI anchors, 8K cabin panorama, and video clips in Tasks 9–13).
   - Advisory noted for Phase 5: pull `S1_P` mid-arc camera framing slightly wider so front bumper tip stays ≥ 6% inside left phone edge throughout the arc.
+
+## Task 18 — Final Photoreal Release Fidelity Audit (2026-12-01)
+
+- **Independent Visitor Reviewer (`3fe80e9a-e504-4c97-be79-91ac4bef7cfb`):** Re-audited all **40** final desktop (`1440×900`), tablet (`1024×768`), phone (`390×844`), and reduced-motion captures (`review/release/`) beside `reel-key-states.jpg` and `reel-contact-sheet-2fps.jpg`.
+- **Three Separate Final Verdicts (`review/release/visitor-review.md`):**
+  1. **Content Correctness:** **PASS**
+  2. **Reference Fidelity:** **PASS**
+  3. **Media Quality:** **PASS**
+- **Key Reel-Parity Refinements Verified on Final Media:**
+  - Transparent `.topbar` over soft feathered vignette across the entire film (`p ∈ [0, 1]`), keeping the cabin rearview mirror completely unclipped (`desktop_04-cabin.png`, `tablet_04-cabin.png`); solid `#07080a` bar activates strictly on release (`body.is-released`).
+  - Dedicated `<9:16` width-safe phone framing (`@media (max-aspect-ratio: 9/16)` + `js/spin.js`) with seamless `#07080a` edge feathering so 100% of the car stays visible bumper-to-bumper on `390×844` across film, stills, and 360° spin.
+  - Corrected release stacking order (`.editorial__bg` `z:10`, `.editorial` `z:20`, `.film-runway` `z:25`) eliminating any blank void during release handoff (`phone_08-page75.png`).
+  - Added `.hero-copy__title` to reduced-motion rules (`desktop_reduced-motion.png`), `Continue →` / `← Back` arrows, `rgba(7,8,10,0.74)` outlined pill fill, non-breaking `All-Star Host`, and unbroken single-take portrait Film B (`b-p-1080/1440.mp4`, `min_fidelity_ssim = 0.9903`).
+- **Final 4K/1440p Input Lag & Smoothness (`qa-lag` / `qa-webkit-ab`):** Chrome `60 fps` (`199ms` settle), WebKit Retina 2× `59 fps` (`288ms` settle, `p95 = 18ms`, `1/165` jank, zero backdrop overhead).

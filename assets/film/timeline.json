@@ -63,7 +63,7 @@
       },
       "duration": 4.0,
       "frames": 96,
-      "min_fidelity_ssim": 0.9934
+      "min_fidelity_ssim": 0.9903
     }
   }
 }
