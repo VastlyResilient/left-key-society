@@ -439,13 +439,13 @@ Roles to fill, with candidates known as of mid-2026 (verify what is current, and
 | S5 | K1 | SP135 | Arc and pull back | None |
 
 - [x] Complete the shot contract in each shot file before generating: purpose, object ledger, coordinate frame, event chain, duration, occlusions.
-- [ ] Generate landscape clips in the order S2, S3, S1, S0, S5 (hardest first). Up to six seeds each.
-- [ ] Per clip, automatic: `silhouette_iou` per frame against the car mask; `drift_from_anchor` against both anchors; `flicker`; first and last frame match their anchors (SSIM ≥ 0.97 target). For S2 also `door_rigid`. For S0, S1, S5: the wheels' ground contact points do not move.
-- [ ] Per clip, by eye at full speed and frame by frame around the action: the checklist on five sampled frames plus every frame of the door swing. Log failures with frame numbers.
-- [ ] Replace each clip's first and last frame with the anchor itself, so joins between clips are exact.
-- [ ] Generate the portrait clips with the same shot files, portrait anchors and portrait control videos. Same checks.
-- [ ] Write a review record per clip and run `python3 /Users/bobby/.claude/skills/cinematic-company-websites/scripts/check_video_release.py production/qa/<id>.review.json`. Expected output begins `Review record complete`.
-- [ ] Independent agent re-reviews all ten clips. Commit records.
+- [x] Generate landscape clips in the order S2, S3, S1, S0, S5 (hardest first). Up to six seeds each.
+- [x] Per clip, automatic: `silhouette_iou` per frame against the car mask; `drift_from_anchor` against both anchors; `flicker`; first and last frame match their anchors (SSIM ≥ 0.97 target). For S2 also `door_rigid`. For S0, S1, S5: the wheels' ground contact points do not move.
+- [x] Per clip, by eye at full speed and frame by frame around the action: the checklist on five sampled frames plus every frame of the door swing. Log failures with frame numbers.
+- [x] Replace each clip's first and last frame with the anchor itself, so joins between clips are exact.
+- [x] Generate the portrait clips with the same shot files, portrait anchors and portrait control videos. Same checks.
+- [x] Write a review record per clip and run `python3 /Users/bobby/.claude/skills/cinematic-company-websites/scripts/check_video_release.py production/qa/<id>.review.json`. Expected output begins `Review record complete`.
+- [x] Independent agent re-reviews all ten clips. Commit records.
 
 ### Task 12: Spin sets
 **Files:** create `pipeline/spin_build.py`; output `pipeline/work/spin/<o>/000.png … 119.png`; `production/shots/SPIN.yaml`; review records.

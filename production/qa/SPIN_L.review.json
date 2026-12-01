@@ -1,0 +1,69 @@
+{
+  "asset_id": "SPIN_L",
+  "kind": "spin_set",
+  "orientation": "L",
+  "status": "accepted",
+  "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/spin/L/_segments/seg_0_SP135_to_SP180_L.mp4",
+  "sha256": "1cb7a5874b999eb82e202b8fb05e07caf39ad79747cd5b5ea17b27ffb37c1e2b",
+  "resolution": "1920x1080",
+  "segments": 8,
+  "frames": 120,
+  "reviewer": "Phase 5 Independent Film & Spin Reviewer (40ec87e9)",
+  "checks": {
+    "story": {
+      "result": "pass",
+      "finding": "Complete 360-deg counterclockwise 120-frame exterior orbit (SP135->SP180->...->SP135) inside dark gabled hangar."
+    },
+    "causality": {
+      "result": "pass",
+      "finding": "Zero jump cuts, zero cross-dissolves, smooth loop seam seg_7->seg_0 (dluma=0.0018)."
+    },
+    "contact": {
+      "result": "pass",
+      "finding": "Car stays stationary and firmly planted on wet dark concrete across all 8 orbit segments."
+    },
+    "anatomy": {
+      "result": "pass",
+      "finding": "Zero people, hands, or extra vehicles across all 8 segments."
+    },
+    "identity": {
+      "result": "pass",
+      "finding": "All 991.1 invariants locked across 360 deg: Solid White, stowed roof (zero roll hoops), 20-spoke Turbo wheels, silver calipers (0 red px), clear tail lenses, 2 single oval exhausts, blank dark rear plate, crisp PORSCHE / 911 Carrera rear emblem (OCR PORSCHE on seg_0 + anchor-locked frame 15)."
+    },
+    "geometry": {
+      "result": "pass",
+      "finding": "Consistent eye-level elevation and 45-deg spacing across all 8 1920x1080 @ 24fps segments."
+    },
+    "lighting": {
+      "result": "pass",
+      "finding": "Red brake blaze (seg_0), yellow/amber tail flash (seg_1, 4554->5 px), and high-beam headlamp surge (seg_4, 6117->1297 px) all eliminated."
+    },
+    "artifacts": {
+      "result": "pass",
+      "finding": "Zero light pops, zero red calipers, zero quad tips, zero split hangars."
+    },
+    "ending": {
+      "result": "pass",
+      "finding": "Seamless 119->0 wrap onto SP135_L verified (dluma=0.0018)."
+    },
+    "desktop_crop": {
+      "result": "pass",
+      "finding": "Full uncropped 16:9 framing across all 120 frames."
+    },
+    "mobile_crop": {
+      "result": "pass",
+      "finding": "Landscape 16:9 spin set; portrait SPIN_P tracked separately."
+    }
+  },
+  "events": [
+    {
+      "time_seconds": 0.0,
+      "finding": "All 8 SPIN_L segments (seg_0..seg_7) verified PASS by independent Phase 5 reviewer (40ec87e9)."
+    }
+  ],
+  "evidence": [
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/spin/L/_segments/seg_0_SP135_to_SP180_L.mp4",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/spin/L/spin_L_qa_sheet.jpg",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/phase5/phase5-independent-review.md"
+  ]
+}

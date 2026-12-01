@@ -1,0 +1,76 @@
+{
+  "asset_id": "S2_P",
+  "kind": "film_clip",
+  "orientation": "P",
+  "status": "accepted",
+  "clip": "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/clips/S2_P.mp4",
+  "sha256": "57c9234241d2e50c34160dd4a4db405e2bf5fde62c28950344ee62d9e96a54a5",
+  "resolution": "1080x1920",
+  "flicker": 0.01807,
+  "reviewer": "Phase 5 Independent Film & Spin Reviewer (40ec87e9)",
+  "checks": {
+    "story": {
+      "result": "pass",
+      "finding": "Unattended 65-deg driver door swing in portrait 9:16 with warm sill courtesy glow fading up smoothly."
+    },
+    "causality": {
+      "result": "pass",
+      "finding": "Smooth continuous hinge rotation with subtle welcome tail glow fading cleanly by f=81; zero sudden cut or snap."
+    },
+    "contact": {
+      "result": "pass",
+      "finding": "Tires stay rigidly planted on dark wet concrete with matching specular reflections; tripod shift <=0.69px."
+    },
+    "anatomy": {
+      "result": "pass",
+      "finding": "Zero people, hands, or drivers visible across all 92 frames."
+    },
+    "identity": {
+      "result": "pass",
+      "finding": "Exact 2014 Porsche 911 Carrera Cabriolet: Solid White, stowed roof, 20-inch 10-twin-spoke wheels, silver calipers (max_red_px=8), clear tail lenses, 1 wide oval tip/side, blank dark rear plate, Yachting Blue cabin."
+    },
+    "geometry": {
+      "result": "pass",
+      "finding": "Static rear-chassis drift PASS (f0->f45 dE=2.44 ssim=0.9581; f0->f91 dE=2.79 ssim=0.9109), rigid door swing carrying white mirror."
+    },
+    "lighting": {
+      "result": "pass",
+      "finding": "Unified midnight hangar lighting with warm golden puddle glow rising smoothly beneath open sill (f=23..91)."
+    },
+    "artifacts": {
+      "result": "pass",
+      "finding": "Phantom raised window glass completely eliminated (0 px across all 92 frames), zero red calipers, zero roll hoops."
+    },
+    "ending": {
+      "result": "pass",
+      "finding": "Pixel-exact K1_P start & K2_P end anchor locking applied in Phase 6."
+    },
+    "desktop_crop": {
+      "result": "pass",
+      "finding": "Landscape twin S2_L independently verified PASS."
+    },
+    "mobile_crop": {
+      "result": "pass",
+      "finding": "Dedicated uncropped 9:16 portrait margins verified (6.4% L / 5.0% R)."
+    }
+  },
+  "events": [
+    {
+      "time_seconds": 0.0,
+      "finding": "Start frame locked to K1_P closed-door flank."
+    },
+    {
+      "time_seconds": 1.5,
+      "finding": "Mid-swing verified: 0 px phantom glass, white mirror attached to door, tripod locked <=0.69px."
+    },
+    {
+      "time_seconds": 3.8,
+      "finding": "End frame settled cleanly on K2_P with warm sill glow and clear Yachting Blue cabin."
+    }
+  ],
+  "evidence": [
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/clips/S2_P.mp4",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/pipeline/work/clips/S2_P_door24_strip.jpg",
+    "/Users/bobby/Documents/New project/site-engine/left-key-society/review/phase5/phase5-independent-review.md"
+  ]
+}
