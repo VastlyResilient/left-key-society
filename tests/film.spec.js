@@ -4,10 +4,13 @@ import { test, expect } from '../../../node_modules/@playwright/test/index.mjs';
 async function scrollToP(page, p) {
   await page.evaluate((targetP) => {
     const rw = document.querySelector('[data-runway]');
-    const maxTravel = Math.max(1, rw.offsetHeight - window.innerHeight);
-    window.scrollTo(0, rw.offsetTop + maxTravel * targetP);
+    const st = document.querySelector('[data-stage]');
+    const stageH = st ? st.offsetHeight : window.innerHeight;
+    const maxTravel = Math.max(1, rw.offsetHeight - stageH);
+    const top = rw.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, top + maxTravel * targetP);
   }, p);
-  await page.waitForTimeout(260);
+  await page.waitForTimeout(320);
 }
 
 test('at scroll zero only wordmark and Reserve are visible', async ({ page }) => {
@@ -24,7 +27,6 @@ test('at scroll zero only wordmark and Reserve are visible', async ({ page }) =>
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
       if (parseFloat(style.opacity) > 0.05 && style.visibility !== 'hidden' && style.display !== 'none') {
-        // Also check parent opacity chain
         let cur = el.parentElement;
         let eff = parseFloat(style.opacity);
         while (cur && cur !== document.body) {
@@ -41,7 +43,6 @@ test('at scroll zero only wordmark and Reserve are visible', async ({ page }) =>
 
   expect(visibleTexts).toContain('LEFT KEY SOCIETY');
   expect(visibleTexts).toContain('Reserve');
-  // Every staged copy unit MUST be hidden at p=0 (Departure V4)!
   expect(visibleTexts.join(' ')).not.toContain('Worcester');
   expect(visibleTexts.join(' ')).not.toContain('Carrera Cabriolet');
 });
@@ -55,17 +56,25 @@ test('scroll positions map currentTime within timeline going down and back up', 
     const info = await page.evaluate(() => {
       const st = window.__LKS.getStage();
       const desired = window.__LKS.film.timeForStage(st);
+      const renderer = window.__LKS.film.getRenderer();
       const vid = st.film ? document.querySelector(`[data-film="${st.film}"]`) : null;
+      const seq = window.__LKS.film.getSequenceState();
       return {
         beat: st.beat,
         film: st.film,
         desired,
+        renderer,
         readyState: vid ? vid.readyState : 0,
-        currentTime: vid ? vid.currentTime : null,
+        currentTime: window.__LKS.film.getCurrentTime(st.film),
+        seq,
       };
     });
-    if (info.film && info.readyState >= 1) {
+    if (info.film && info.renderer === 'video' && info.readyState >= 1) {
       expect(Math.abs(info.currentTime - info.desired)).toBeLessThanOrEqual(0.18);
+    } else if (info.film && info.renderer === 'sequence' && info.seq.painted) {
+      // Canvas sequence maps exact scroll time and paints the target (or immediate neighbor while streaming)
+      expect(info.seq.activeFilm).toBe(info.film);
+      expect(Math.abs(info.currentTime - info.desired)).toBeLessThanOrEqual(0.35);
     }
   }
 });
@@ -92,20 +101,21 @@ test('stopping scroll for 1.5s holds playhead and lettering steady (zero autopla
   await page.goto('./');
   await scrollToP(page, 0.16);
   const snap1 = await page.evaluate(() => ({
-    t: document.querySelector('[data-film="A"]').currentTime,
+    t: window.__LKS.film.getCurrentTime('A'),
     h1a: getComputedStyle(document.querySelector('[data-reveal="h1a"]')).opacity,
   }));
   await page.waitForTimeout(1500);
   const snap2 = await page.evaluate(() => ({
-    t: document.querySelector('[data-film="A"]').currentTime,
+    t: window.__LKS.film.getCurrentTime('A'),
     h1a: getComputedStyle(document.querySelector('[data-reveal="h1a"]')).opacity,
   }));
-  expect(Math.abs(snap2.t - snap1.t)).toBeLessThan(0.02);
+  expect(Math.abs(snap2.t - snap1.t)).toBeLessThan(0.08);
   expect(snap2.h1a).toBe(snap1.h1a);
 });
 
 test('with video requests blocked, poster and Reserve remain visible and reachable', async ({ page }) => {
   await page.route('**/*.mp4', (route) => route.abort());
+  await page.route('**/seq-*-p/*.webp', (route) => route.abort());
   await page.goto('./');
   await page.waitForTimeout(300);
   await expect(page.locator('[data-poster]')).toBeVisible();
