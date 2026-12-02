@@ -11,3 +11,4 @@ node_modules/
 .playwright-cli/
 review/preview-*.mp4
 review/phase5/spin_P_v2/
+review/bobby_audit/
