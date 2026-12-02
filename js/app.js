@@ -1,14 +1,13 @@
 /**
  * Main Scroll-Film Orchestrator (`js/app.js`).
- * Connects native scroll -> stage.js -> film.js, lettering.js, pano.js, spin.js.
- * Scroll owns the playhead; stopping scroll stops all progression; reduced motion remains accessible.
- * Uses actual pinned `.stage` height & `getBoundingClientRect()` so iOS Safari toolbar resizing never drifts progress.
+ * Zero forced layout reflows during scroll: caches runway/stage dimensions on mount & resize only,
+ * reads only compositor-cached `window.scrollY` inside rAF, and tracks iOS Safari touch momentum cleanly.
  */
-import { getStage } from './stage.js?v=20261201b';
-import { filmController } from './film.js?v=20261201b';
-import { applyLettering } from './lettering.js?v=20261201b';
-import { initPano, showPano, easeToEntry, getPanoState } from './pano.js?v=20261201b';
-import { initSpin, showSpin, setFrame, getSpinState } from './spin.js?v=20261201b';
+import { getStage } from './stage.js?v=20261201c';
+import { filmController } from './film.js?v=20261201c';
+import { applyLettering } from './lettering.js?v=20261201c';
+import { initPano, showPano, easeToEntry, getPanoState } from './pano.js?v=20261201c';
+import { initSpin, showSpin, setFrame, getSpinState } from './spin.js?v=20261201c';
 
 const runway = document.querySelector('[data-runway]');
 const stageEl = document.querySelector('[data-stage]');
@@ -18,49 +17,53 @@ const cabinContinueBtn = document.querySelector('[data-cabin-continue]');
 
 let lastMode = 'film';
 let lastBeat = 'S0';
+let lastReleased = null;
 let rafScheduled = false;
 let momentumRaf = 0;
 let momentumLastY = -1;
 let momentumIdleFrames = 0;
 
-function getMetrics() {
-  if (!runway) return { maxTravel: 1, scrolled: 0 };
+// Cached layout geometry — ONLY refreshed on boot, resize, or visualViewport resize (ZERO reflow on scroll!)
+let cachedRunwayTop = 0;
+let cachedMaxTravel = 1;
+
+function measureLayout() {
+  if (!runway) return;
   const stageH = stageEl ? stageEl.offsetHeight : window.innerHeight;
-  const maxTravel = Math.max(1, runway.offsetHeight - stageH);
-  const scrolled = Math.max(0, -runway.getBoundingClientRect().top);
-  return { maxTravel, scrolled };
+  cachedMaxTravel = Math.max(1, runway.offsetHeight - stageH);
+  cachedRunwayTop = runway.getBoundingClientRect().top + window.scrollY;
 }
 
 function getProgressFromScroll() {
-  const { maxTravel, scrolled } = getMetrics();
-  return Math.max(0, Math.min(1, scrolled / maxTravel));
+  const scrolled = Math.max(0, window.scrollY - cachedRunwayTop);
+  return Math.max(0, Math.min(1, scrolled / cachedMaxTravel));
 }
 
 function scrollToProgress(targetP) {
-  if (!runway) return;
-  const { maxTravel } = getMetrics();
-  const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({ top: runwayTop + maxTravel * targetP, behavior: 'smooth' });
+  measureLayout();
+  window.scrollTo({ top: cachedRunwayTop + cachedMaxTravel * targetP, behavior: 'smooth' });
 }
 
 function update() {
   rafScheduled = false;
   if (document.body.classList.contains('is-reduced-motion')) return;
 
-  const { maxTravel, scrolled } = getMetrics();
-  const p = Math.max(0, Math.min(1, scrolled / maxTravel));
+  const scrolled = Math.max(0, window.scrollY - cachedRunwayTop);
+  const p = Math.max(0, Math.min(1, scrolled / cachedMaxTravel));
   const stage = getStage(p);
 
-  // Release state behind below-film editorial sections
-  document.body.classList.toggle('is-released', scrolled >= maxTravel - 8);
+  const released = scrolled >= cachedMaxTravel - 8;
+  if (released !== lastReleased) {
+    lastReleased = released;
+    document.body.classList.toggle('is-released', released);
+  }
 
-  // Switch cleanly between Film, 360 Cabin Panorama, and 120-Frame Exterior Spin
   if (stage.mode !== lastMode) {
     if (lastMode === 'pano') easeToEntry();
     showPano(stage.mode === 'pano');
     showSpin(stage.mode === 'spin');
     if (stage.mode === 'spin' && lastBeat === 'S5') {
-      setFrame(0); // Pixel-exact handoff from Film B last frame (SP135) -> Spin frame 0!
+      setFrame(0);
     }
     lastMode = stage.mode;
   }
@@ -79,8 +82,11 @@ function onScroll() {
   }
 }
 
-// iOS Safari touch-drag & inertial coast watcher: guarantees zero dropped frames while thumb moves or coasts,
-// then stops completely the moment scrollY settles (zero idle battery drain, zero drift when stopped).
+function onResize() {
+  measureLayout();
+  onScroll();
+}
+
 function startMomentumWatch() {
   momentumIdleFrames = 0;
   if (momentumRaf) return;
@@ -108,11 +114,12 @@ function applyMotionPreference(reduced) {
     motionBtn.setAttribute('aria-pressed', reduced ? 'true' : 'false');
     motionBtn.textContent = reduced ? 'Motion: Off' : 'Motion';
   }
+  measureLayout();
   if (!reduced) update();
 }
 
 async function boot() {
-  // Wire UI, scroll listeners, and read-only hooks IMMEDIATELY (never block first paint on network fetch!)
+  measureLayout();
   let saved = null;
   try { saved = localStorage.getItem('lks_reduced_motion'); } catch (_) {}
   applyMotionPreference(saved === '1');
@@ -131,9 +138,9 @@ async function boot() {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('touchmove', startMomentumWatch, { passive: true });
   window.addEventListener('touchend', startMomentumWatch, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', onScroll, { passive: true });
+    window.visualViewport.addEventListener('resize', onResize, { passive: true });
     window.visualViewport.addEventListener('scroll', onScroll, { passive: true });
   }
 
@@ -151,6 +158,7 @@ async function boot() {
   update();
 
   await filmController.initFilm();
+  measureLayout();
   update();
 }
 

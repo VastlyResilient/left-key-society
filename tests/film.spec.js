@@ -115,7 +115,7 @@ test('stopping scroll for 1.5s holds playhead and lettering steady (zero autopla
 
 test('with video requests blocked, poster and Reserve remain visible and reachable', async ({ page }) => {
   await page.route('**/*.mp4', (route) => route.abort());
-  await page.route('**/seq-*-p/*.webp', (route) => route.abort());
+  await page.route('**/seq-*-p.*', (route) => route.abort());
   await page.goto('./');
   await page.waitForTimeout(300);
   await expect(page.locator('[data-poster]')).toBeVisible();
