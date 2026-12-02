@@ -1,9 +1,9 @@
-/* Left Key Society — 3-Mode Immersive 360° Porsche Showroom (Hanken Grotesk + JetBrains Mono) */
+/* Left Key Society — Reconstructed from Reference Reel + DESIGN.md (Hanken Grotesk + JetBrains Mono, ZERO Fraunces) */
 :root {
   --bg: #07080a;
   --ink: #f4f4f2;
-  --muted: rgba(244, 244, 242, 0.74);
-  --dim: rgba(244, 244, 242, 0.50);
+  --muted: rgba(244, 244, 242, 0.72);
+  --dim: rgba(244, 244, 242, 0.48);
   --rule: rgba(255, 255, 255, 0.14);
   --gold: #dfc078;
   --gold-ink: #0b0c0e;
@@ -32,18 +32,7 @@ body {
   overflow-x: clip;
 }
 
-/* Lock viewport strictly while in interactive 360° exterior or cabin mode */
-html.js-immersive.is-locked,
-html.js-immersive.is-locked body {
-  overflow: hidden;
-  height: 100%;
-  overscroll-behavior: none;
-}
-html.js-immersive.is-locked .stage {
-  touch-action: none;
-}
-
-img, canvas {
+img, video, canvas {
   display: block;
 }
 
@@ -54,10 +43,6 @@ a {
 
 .mono {
   font-family: var(--mono);
-}
-
-.nowrap {
-  white-space: nowrap;
 }
 
 .skip-link {
@@ -77,7 +62,7 @@ a {
 }
 
 /* ============================================================================
-   Persistent 3-Zone Top Bar
+   Persistent 3-Zone Top Bar (continuous smooth settle via --header-settle)
    ============================================================================ */
 .topbar {
   position: fixed;
@@ -88,16 +73,15 @@ a {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: max(14px, env(safe-area-inset-top)) var(--gutter) 14px;
+  padding: 16px var(--gutter);
   background: transparent;
   border-bottom: 1px solid transparent;
   transition: background-color 0.28s ease, border-color 0.28s ease;
   pointer-events: none;
 }
 
-body.mode-details .topbar,
-html:not(.js-immersive) .topbar {
-  background: rgba(7, 8, 10, 0.94);
+body.is-released .topbar {
+  background: #07080a;
   border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -105,70 +89,33 @@ html:not(.js-immersive) .topbar {
   pointer-events: auto;
 }
 
-.topbar__left {
-  display: flex;
-  align-items: center;
-}
-
 .topbar__nav {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2vw, 28px);
+  gap: clamp(16px, 2.2vw, 32px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s linear;
 }
 
 .topbar__link {
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-bottom: 1.5px solid transparent;
-  font-family: var(--sans);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(244, 244, 242, 0.72);
-  padding: 10px 2px 8px;
+  color: rgba(244, 244, 242, 0.78);
+  padding: 10px 2px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.18s ease, border-color 0.18s ease;
 }
 .topbar__link:hover,
 .topbar__link:focus-visible {
   color: var(--ink);
   outline: none;
 }
-.topbar__link.is-active {
-  color: var(--ink);
-  border-bottom-color: var(--gold);
-}
 .topbar__link:focus-visible {
   box-shadow: 0 2px 0 var(--gold);
-}
-
-.topbar__back {
-  display: none;
-  appearance: none;
-  background: rgba(7, 8, 10, 0.64);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  border-radius: 999px;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0 14px;
-  min-height: 40px;
-  align-items: center;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.topbar__back:hover,
-.topbar__back:focus-visible {
-  border-color: var(--gold);
-  outline: none;
 }
 
 .topbar__wordmark {
@@ -189,7 +136,33 @@ html:not(.js-immersive) .topbar {
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+}
+
+.topbar__motion {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 6px;
+  min-height: 44px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.topbar__motion.is-shown {
+  color: var(--muted);
+  opacity: 0.88;
+  pointer-events: auto;
+}
+.topbar__motion:hover,
+.topbar__motion:focus-visible {
+  color: var(--ink);
+  opacity: 1;
 }
 
 .topbar__reserve {
@@ -216,50 +189,49 @@ html:not(.js-immersive) .topbar {
 }
 
 /* ============================================================================
-   Full-Screen Interactive 360° Stage
+   Pinned Scroll-Film Stage (1000vh runway -> p in [0, 1])
    ============================================================================ */
-.stage-shell {
+.film-runway {
   position: relative;
   z-index: 25;
-  height: 76svh;
+  height: 1000vh;
   background: var(--bg);
 }
 
-html.js-immersive .stage-shell {
-  position: fixed;
-  inset: 0;
+.runway-anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.runway-anchor--cabin { top: 54%; }
+.runway-anchor--spin  { top: 90%; }
+
+.stage {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  width: 100%;
   height: 100vh;
   height: 100svh;
   height: 100dvh;
-  transition: opacity 0.3s ease;
-}
-
-html.js-immersive body.mode-details .stage-shell {
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
   overflow: hidden;
   background: var(--bg);
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .stage__media,
-.stage__spin,
 .stage__pano,
+.stage__spin,
 .stage__vignette,
 .stage__hud {
   position: absolute;
   inset: 0;
 }
 
-.stage__poster {
+.stage__poster,
+.stage__video,
+.stage__rest {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -268,9 +240,12 @@ html.js-immersive body.mode-details .stage-shell {
   object-position: center;
 }
 
-/* Narrow tall phones (< 9:16): preserve full bumper-to-bumper car width & feather top/bottom into #07080a */
+/* Narrow tall phones (e.g. 390x844 = 0.462 < 9:16 = 0.5625): preserve full bumper-to-bumper car width
+   and softly feather top/bottom edges into #07080a so there is zero side-cropping and zero hard seam. */
 @media (max-aspect-ratio: 9/16) {
-  .stage__poster {
+  .stage__poster,
+  .stage__video,
+  .stage__rest {
     object-fit: contain;
   }
   .stage__media::after {
@@ -285,43 +260,62 @@ html.js-immersive body.mode-details .stage-shell {
   }
 }
 
-.stage__spin,
-.stage__pano {
-  z-index: 15;
+.stage__video {
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+.stage__video.is-active {
+  opacity: 1;
 }
 
+.stage__seq-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.stage__seq-canvas.is-active {
+  opacity: 1;
+}
+
+.stage__rest {
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.stage__rest.is-shown {
+  opacity: 1;
+}
+
+.stage__pano,
+.stage__spin {
+  z-index: 15;
+}
+.stage__pano-canvas,
 .stage__spin-canvas {
   width: 100%;
   height: 100%;
-  touch-action: none;
+  /* Crucial mobile scroll rule (§6 #2): vertical swipes ALWAYS scroll the page! */
+  touch-action: pan-y;
   cursor: grab;
-  opacity: 0;
-  transition: opacity 0.24s ease;
 }
-.stage__spin-canvas.is-ready {
-  opacity: 1;
-}
+.stage__pano-canvas:active,
 .stage__spin-canvas:active {
   cursor: grabbing;
 }
 
-.stage__pano-canvas {
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: grab;
-}
-.stage__pano-canvas:active {
-  cursor: grabbing;
-}
-
-/* Restrained feathered edge vignette only — zero boxes over the Porsche */
+/* Restrained feathered edge vignette only — NEVER a solid card or band behind hero text */
 .stage__vignette {
   z-index: 20;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(7, 8, 10, 0.56) 0%, rgba(7, 8, 10, 0.0) 16%),
-    linear-gradient(to top, rgba(7, 8, 10, 0.88) 0%, rgba(7, 8, 10, 0.44) 24%, rgba(7, 8, 10, 0.0) 44%);
+    linear-gradient(to bottom, rgba(7, 8, 10, 0.58) 0%, rgba(7, 8, 10, 0.0) 16%),
+    linear-gradient(to top, rgba(7, 8, 10, 0.88) 0%, rgba(7, 8, 10, 0.48) 26%, rgba(7, 8, 10, 0.0) 48%);
 }
 
 .stage__hud {
@@ -329,115 +323,98 @@ html.js-immersive body.mode-details .stage-shell {
   pointer-events: none;
 }
 
-/* ============================================================================
-   Exterior 360° Showroom HUD (mode-spin)
-   ============================================================================ */
-.spin-hud {
+/* Opening S0-S1 lower-left typography */
+.hero-copy {
   position: absolute;
   left: var(--gutter);
-  right: var(--gutter);
-  bottom: max(26px, clamp(26px, 4.5vh, 48px), env(safe-area-inset-bottom));
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  opacity: 1;
-  transition: opacity 0.26s ease, transform 0.26s ease;
+  bottom: clamp(44px, 8vh, 84px);
+  max-width: min(560px, calc(100vw - 2 * var(--gutter)));
 }
 
-body.mode-cabin .spin-hud,
-body.mode-details .spin-hud {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(10px);
-}
-
-.spin-hud__copy {
-  max-width: min(560px, 100%);
-}
-
-.spin-hud__loc {
-  margin: 0 0 8px;
+.hero-copy__loc {
+  margin: 0 0 12px;
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
+  opacity: 0;
+  transform: translateY(10px);
 }
 
-.spin-hud__title {
-  margin: 0 0 10px;
-  font-size: clamp(1.75rem, 3.1vw, 2.9rem);
+.hero-copy__title {
+  margin: 0;
+  font-size: clamp(2.25rem, 4.6vw, 4.25rem);
   font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -0.028em;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   color: var(--ink);
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.65);
+  opacity: 0;
 }
 
-.spin-hud__line {
+.hero-copy__line {
   display: block;
+  opacity: 0;
+  transform: translateY(14px);
 }
 
-.spin-hud__proof {
-  margin: 0 0 10px;
+.walk-spec {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(44px, 7vh, 72px);
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Spin proof bar + gold CTA */
+.spin-bar {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(32px, 5.5vh, 56px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  opacity: 0;
+  pointer-events: none;
+}
+.spin-bar.is-interactive {
+  pointer-events: auto;
+}
+.spin-bar__cue {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.spin-bar__proof {
+  margin: 0;
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.spin-hud__cue {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--gold);
-  transition: opacity 0.45s ease;
-}
-.spin-hud__cue.is-faded {
-  opacity: 0.52;
-}
-
-.spin-hud__deg {
-  color: var(--ink);
-  opacity: 0.72;
-  padding-left: 10px;
-  border-left: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-.spin-hud__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 10px;
-  pointer-events: auto;
-}
-
-/* ============================================================================
-   Cabin 360° UI Dock (mode-cabin)
-   ============================================================================ */
+/* Cabin UI Dock (reconstructed from reel frame 0092.png) */
 .cabin-dock {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: max(18px, clamp(18px, 3vh, 32px), env(safe-area-inset-bottom));
+  bottom: clamp(18px, 3vh, 32px);
   display: flex;
   flex-direction: column;
   gap: 14px;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(10px);
-  transition: opacity 0.28s ease, transform 0.28s ease;
 }
-
-body.mode-cabin .cabin-dock {
-  opacity: 1;
+.cabin-dock.is-interactive {
   pointer-events: auto;
-  transform: translateY(0);
 }
 
 .cabin-dock__top {
@@ -448,21 +425,13 @@ body.mode-cabin .cabin-dock {
   flex-wrap: wrap;
 }
 
-.cabin-dock__cue {
-  margin: 0 0 6px;
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gold);
-  transition: opacity 0.4s ease;
-}
-.cabin-dock__cue.is-faded {
-  opacity: 0.45;
+.nowrap {
+  white-space: nowrap;
 }
 
 .cabin-dock__name {
   margin: 0 0 4px;
-  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
   font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.025em;
@@ -478,13 +447,12 @@ body.mode-cabin .cabin-dock {
 .cabin-dock__controls {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 10px;
 }
 
 .cabin-strip {
   display: grid;
-  grid-template-columns: repeat(5, minmax(110px, 1fr));
+  grid-template-columns: repeat(5, minmax(120px, 1fr));
   gap: 8px;
 }
 
@@ -535,24 +503,21 @@ body.mode-cabin .cabin-dock {
   opacity: 1;
 }
 
-/* ============================================================================
-   Shared Action Pills
-   ============================================================================ */
+/* Shared Pills */
 .pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 22px;
   border-radius: 999px;
   font-family: var(--sans);
   font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   cursor: pointer;
   border: 1px solid transparent;
-  white-space: nowrap;
   transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 .pill--gold {
@@ -566,7 +531,7 @@ body.mode-cabin .cabin-dock {
   outline-offset: 2px;
 }
 .pill--outline {
-  background: rgba(7, 8, 10, 0.76);
+  background: rgba(7, 8, 10, 0.74);
   border-color: rgba(255, 255, 255, 0.42);
   color: var(--ink);
 }
@@ -577,34 +542,40 @@ body.mode-cabin .cabin-dock {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
-.pill--sm {
-  min-height: 38px;
-  padding: 0 16px;
-  font-size: 0.75rem;
-}
 .pill--lg {
   min-height: 50px;
   padding: 0 28px;
   font-size: 0.9375rem;
 }
 
+/* Bottom-right progress ticks (matching reel 0005.png / 0016.png) */
+.ticks {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(44px, 7vh, 72px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+}
+.tick {
+  width: 18px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+.tick.is-active {
+  width: 28px;
+  background: #ffffff;
+}
+
 /* ============================================================================
-   Scrollable Editorial Details View (mode-details, plus no-JS & reduced-motion)
+   Below-Film Editorial Sections (Pre-blurred static still backdrop — NO live backdrop-filter!)
    ============================================================================ */
 .editorial {
   position: relative;
   z-index: 20;
   background: transparent;
-}
-
-html.js-immersive body.mode-spin .editorial,
-html.js-immersive body.mode-cabin .editorial {
-  display: none;
-}
-
-html.js-immersive body.mode-details .editorial {
-  display: block;
-  padding-top: 76px;
 }
 
 .editorial__bg {
@@ -617,14 +588,12 @@ html.js-immersive body.mode-details .editorial {
     url('assets/stills/backdrop-blur-l.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 0.32s ease;
-}
-
-html.js-immersive body.mode-spin .editorial__bg,
-html.js-immersive body.mode-cabin .editorial__bg {
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+body.is-released .editorial__bg {
+  opacity: 1;
 }
 
 .container {
@@ -634,29 +603,9 @@ html.js-immersive body.mode-cabin .editorial__bg {
 }
 
 .chapter {
-  padding: clamp(64px, 10vh, 124px) 0;
+  padding: clamp(72px, 11vh, 136px) 0;
   border-top: 1px solid var(--rule);
-  scroll-margin-top: 84px;
-}
-.chapter--car {
-  border-top: 0;
-}
-
-.chapter__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.chapter__bar .eyebrow {
-  margin-bottom: 0;
-}
-.chapter__quick {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  scroll-margin-top: 88px;
 }
 
 .eyebrow {
@@ -684,6 +633,7 @@ html.js-immersive body.mode-cabin .editorial__bg {
   max-width: 60ch;
 }
 
+/* MotionSites motion-033 hairline specification table */
 .spec-table {
   margin: 0;
   border-top: 1px solid var(--rule);
@@ -709,6 +659,7 @@ html.js-immersive body.mode-cabin .editorial__bg {
   color: var(--ink);
 }
 
+/* What the Trip Includes grid (MotionSites motion-201) */
 .trip-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -738,6 +689,7 @@ html.js-immersive body.mode-cabin .editorial__bg {
   font-weight: 500;
 }
 
+/* Host Proof & Reserve Finale (X x-040) */
 .proof-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -792,7 +744,7 @@ html.js-immersive body.mode-cabin .editorial__bg {
 }
 
 /* ============================================================================
-   Portrait & Mobile Layout Parity (<= 767px)
+   Responsive Phone & Short-Viewport Parity (<= 767px)
    ============================================================================ */
 @media (max-aspect-ratio: 4/5) {
   .editorial__bg {
@@ -805,101 +757,34 @@ html.js-immersive body.mode-cabin .editorial__bg {
 @media (max-width: 767px) {
   .topbar {
     grid-template-columns: auto 1fr auto;
-    gap: 10px;
+    gap: 8px;
   }
   .topbar__nav {
     display: none;
   }
-  body.mode-cabin .topbar__back,
-  body.mode-details .topbar__back {
-    display: inline-flex;
-  }
   .topbar__wordmark {
     justify-self: start;
-    letter-spacing: 0.18em;
-    font-size: 0.72rem;
-  }
-  body.mode-cabin .topbar__wordmark,
-  body.mode-details .topbar__wordmark {
-    justify-self: center;
+    letter-spacing: 0.2em;
+    font-size: 0.75rem;
   }
   .topbar__reserve {
     padding: 0 14px;
     font-size: 0.625rem;
-    min-height: 40px;
   }
-
+  .hero-copy {
+    bottom: 68px;
+  }
+  .walk-spec {
+    right: var(--gutter);
+    bottom: 62px;
+  }
+  .ticks {
+    bottom: 20px;
+  }
   .stage__vignette {
     background:
-      linear-gradient(to bottom, rgba(7, 8, 10, 0.58) 0%, rgba(7, 8, 10, 0.0) 16%),
-      linear-gradient(to top, rgba(7, 8, 10, 0.92) 0%, rgba(7, 8, 10, 0.62) 24%, rgba(7, 8, 10, 0.0) 44%);
-  }
-
-  .spin-hud {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    bottom: max(18px, env(safe-area-inset-bottom));
-  }
-  .spin-hud__loc {
-    margin-bottom: 4px;
-    font-size: 0.6875rem;
-  }
-  .spin-hud__title {
-    margin-bottom: 6px;
-    font-size: clamp(1.55rem, 6.8vw, 2.05rem);
-  }
-  .spin-hud__proof {
-    margin-bottom: 6px;
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-  }
-  .spin-hud__cue {
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-  }
-  .spin-hud__actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .spin-hud__actions .pill--gold {
-    grid-column: 1 / -1;
-  }
-  .spin-hud__actions .pill {
-    width: 100%;
-    min-height: 42px;
-    padding: 0 12px;
-    font-size: 0.78rem;
-  }
-
-  .cabin-dock {
-    gap: 10px;
-    bottom: max(14px, env(safe-area-inset-bottom));
-  }
-  .cabin-dock__top {
-    gap: 10px;
-  }
-  .cabin-dock__name {
-    font-size: 1.3rem;
-  }
-  .cabin-dock__spec {
-    display: none;
-  }
-  .cabin-dock__controls {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .cabin-dock__controls [data-set-mode="spin"] {
-    display: none;
-  }
-  .cabin-dock__controls .pill {
-    width: 100%;
-    min-height: 40px;
-    padding: 0 10px;
-    font-size: 0.75rem;
+      linear-gradient(to bottom, rgba(7, 8, 10, 0.60) 0%, rgba(7, 8, 10, 0.0) 18%),
+      linear-gradient(to top, rgba(7, 8, 10, 0.90) 0%, rgba(7, 8, 10, 0.58) 26%, rgba(7, 8, 10, 0.0) 50%);
   }
   .cabin-strip {
     display: flex;
@@ -909,10 +794,13 @@ html.js-immersive body.mode-cabin .editorial__bg {
     padding-bottom: 4px;
   }
   .cabin-thumb {
-    flex: 0 0 116px;
+    flex: 0 0 128px;
     scroll-snap-align: start;
   }
-
+  .spin-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .spec-row {
     grid-template-columns: 1fr;
     gap: 6px;
@@ -926,29 +814,44 @@ html.js-immersive body.mode-cabin .editorial__bg {
 }
 
 /* ============================================================================
-   Reduced Motion & No-JS Fallback (immediately exposes all verified vehicle facts)
+   Reduced Motion & Static Accessibility Bypass (§6 #5, Task 17)
    ============================================================================ */
 @media (prefers-reduced-motion: reduce) {
-  html.js-immersive,
-  html.js-immersive body {
-    overflow: visible !important;
-    height: auto !important;
+  .film-runway {
+    height: auto;
   }
-  .stage-shell {
-    position: relative !important;
-    height: 76svh !important;
+  .stage {
+    position: relative;
+    height: 76svh;
+  }
+  .hero-copy__loc,
+  .hero-copy__title,
+  .hero-copy__line,
+  .topbar__nav {
     opacity: 1 !important;
-    visibility: visible !important;
+    transform: none !important;
     pointer-events: auto !important;
   }
-  .editorial {
-    display: block !important;
-    padding-top: 0 !important;
-  }
   .editorial__bg {
-    opacity: 1 !important;
+    opacity: 1;
   }
-  .spin-hud__cue {
-    display: none;
-  }
+}
+
+body.is-reduced-motion .film-runway {
+  height: auto;
+}
+body.is-reduced-motion .stage {
+  position: relative;
+  height: 76svh;
+}
+body.is-reduced-motion .hero-copy__loc,
+body.is-reduced-motion .hero-copy__title,
+body.is-reduced-motion .hero-copy__line,
+body.is-reduced-motion .topbar__nav {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+body.is-reduced-motion .editorial__bg {
+  opacity: 1;
 }

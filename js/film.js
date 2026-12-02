@@ -241,7 +241,7 @@ export function createFilmController() {
     b.failed = false;
     const base = filmKey === 'A' ? 'assets/film/seq-a-p' : 'assets/film/seq-b-p';
     try {
-      const metaRes = await fetch(`${base}.json?v=20261201c`);
+      const metaRes = await fetch(`${base}.json?v=20261202b`);
       if (!metaRes.ok) throw new Error(`meta ${metaRes.status}`);
       b.meta = await metaRes.json();
       const last = b.meta.offsets[b.meta.offsets.length - 1];
@@ -249,7 +249,7 @@ export function createFilmController() {
       b.bytes = new Uint8Array(totalLen);
       b.received = 0;
 
-      const binRes = await fetch(`${base}.bin?v=20261201c`);
+      const binRes = await fetch(`${base}.bin?v=20261202b`);
       if (!binRes.ok) throw new Error(`bin ${binRes.status}`);
 
       if (binRes.body && typeof binRes.body.getReader === 'function') {

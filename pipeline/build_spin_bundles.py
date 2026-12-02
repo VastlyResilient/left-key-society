@@ -263,9 +263,10 @@ def reorder_existing_bundle(out_base: str, start: int = 90):
 
 if __name__ == "__main__":
     import sys
+    start_idx = 0 if "--start=0" in sys.argv else 90
     if "--reorder-only" in sys.argv:
-        reorder_existing_bundle(os.path.join(SPIN_DIR, "spin-l"), start=90)
-        reorder_existing_bundle(os.path.join(SPIN_DIR, "spin-p"), start=90)
+        reorder_existing_bundle(os.path.join(SPIN_DIR, "spin-l"), start=start_idx)
+        reorder_existing_bundle(os.path.join(SPIN_DIR, "spin-p"), start=start_idx)
     else:
         process_orientation("L", "l-hi", os.path.join(SPIN_DIR, "spin-l"), 1440, 810, 80)
         process_orientation("P", "p-hi", os.path.join(SPIN_DIR, "spin-p"), 540, 960, 78)

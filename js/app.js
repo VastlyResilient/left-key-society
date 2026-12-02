@@ -1,129 +1,168 @@
 /**
- * Main 3-Mode Immersive Controller (`js/app.js`).
- * Modes:
- * - `spin`    (default): Locked 100dvh infinite scroll-loop 360° exterior around the 911 Cabriolet.
- * - `cabin`   (clicked "Step Inside"): Locked 100dvh 70° desktop / 60° portrait 8K 360° interior.
- * - `details` (clicked "About the Car"): Unlocked scrollable editorial chapters & Reserve links.
+ * Main Scroll-Film Orchestrator (`js/app.js`).
+ * Zero forced layout reflows during scroll: caches runway/stage dimensions on mount & resize only,
+ * reads only compositor-cached `window.scrollY` inside rAF, and tracks iOS Safari touch momentum cleanly.
  */
-import { initPano, showPano, preloadPano, easeToEntry, getPanoState } from './pano.js?v=20261202a';
-import { initSpin, showSpin, setFrame, nudgeSpin, getSpinState } from './spin.js?v=20261202a';
+import { getStage } from './stage.js?v=20261202b';
+import { filmController } from './film.js?v=20261202b';
+import { applyLettering } from './lettering.js?v=20261202b';
+import { initPano, showPano, easeToEntry, getPanoState } from './pano.js?v=20261202b';
+import { initSpin, showSpin, preloadSpin, setFrame, getSpinState } from './spin.js?v=20261202b';
 
-let mode = 'spin';
+const runway = document.querySelector('[data-runway]');
+const stageEl = document.querySelector('[data-stage]');
+const motionBtn = document.querySelector('[data-motion-toggle]');
+const cabinBackBtn = document.querySelector('[data-cabin-back]');
+const cabinContinueBtn = document.querySelector('[data-cabin-continue]');
 
-function isReducedMotion() {
-  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastMode = 'film';
+let lastBeat = 'S0';
+let lastReleased = null;
+let rafScheduled = false;
+let momentumRaf = 0;
+let momentumLastY = -1;
+let momentumIdleFrames = 0;
+
+// Cached layout geometry — ONLY refreshed on boot, resize, or visualViewport resize (ZERO reflow on scroll!)
+let cachedRunwayTop = 0;
+let cachedMaxTravel = 1;
+
+function measureLayout() {
+  if (!runway) return;
+  const stageH = stageEl ? stageEl.offsetHeight : window.innerHeight;
+  cachedMaxTravel = Math.max(1, runway.offsetHeight - stageH);
+  cachedRunwayTop = runway.getBoundingClientRect().top + window.scrollY;
 }
 
-function updateModeTabs(nextMode) {
-  document.querySelectorAll('[data-mode-tab]').forEach((btn) => {
-    const active = btn.dataset.modeTab === nextMode;
-    btn.classList.toggle('is-active', active);
-    if (active) btn.setAttribute('aria-current', 'page');
-    else btn.removeAttribute('aria-current');
-  });
+function getProgressFromScroll() {
+  const scrolled = Math.max(0, window.scrollY - cachedRunwayTop);
+  return Math.max(0, Math.min(1, scrolled / cachedMaxTravel));
 }
 
-export function setMode(nextMode, targetAnchor = null) {
-  if (nextMode !== 'spin' && nextMode !== 'cabin' && nextMode !== 'details') return;
-  const prev = mode;
-  mode = nextMode;
+function scrollToProgress(targetP) {
+  measureLayout();
+  window.scrollTo({ top: cachedRunwayTop + cachedMaxTravel * targetP, behavior: 'smooth' });
+}
 
-  const reduced = isReducedMotion();
-  const lockViewport = !reduced && (mode === 'spin' || mode === 'cabin');
+function update() {
+  rafScheduled = false;
+  if (document.body.classList.contains('is-reduced-motion')) return;
 
-  document.documentElement.classList.toggle('is-locked', lockViewport);
-  document.body.classList.remove('mode-spin', 'mode-cabin', 'mode-details');
-  document.body.classList.add(`mode-${mode}`);
-  updateModeTabs(mode);
+  const scrolled = Math.max(0, window.scrollY - cachedRunwayTop);
+  const p = Math.max(0, Math.min(1, scrolled / cachedMaxTravel));
+  const stage = getStage(p);
 
-  if (prev === 'cabin' && mode !== 'cabin') {
-    easeToEntry();
+  const released = scrolled >= cachedMaxTravel - 8;
+  if (released !== lastReleased) {
+    lastReleased = released;
+    document.body.classList.toggle('is-released', released);
   }
 
-  showSpin(mode === 'spin');
-  showPano(mode === 'cabin');
+  if (stage.mode !== lastMode) {
+    if (lastMode === 'pano') easeToEntry();
+    showPano(stage.mode === 'pano');
+    showSpin(stage.mode === 'spin');
+    if (stage.mode === 'spin' && lastBeat === 'S5') {
+      setFrame(0);
+    }
+    lastMode = stage.mode;
+  }
+  if (stage.beat === 'S4' || stage.beat === 'S5') {
+    preloadSpin();
+  }
+  lastBeat = stage.beat;
 
-  if (mode === 'details') {
-    if (targetAnchor) {
-      requestAnimationFrame(() => {
-        const el = document.querySelector(targetAnchor);
-        if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
-        else window.scrollTo(0, 0);
-      });
+  if (stage.mode === 'film') {
+    filmController.syncStage(stage);
+  }
+  applyLettering(p, stage);
+}
+
+function onScroll() {
+  if (!rafScheduled) {
+    rafScheduled = true;
+    requestAnimationFrame(update);
+  }
+}
+
+function onResize() {
+  measureLayout();
+  onScroll();
+}
+
+function startMomentumWatch() {
+  momentumIdleFrames = 0;
+  if (momentumRaf) return;
+  const step = () => {
+    const y = window.scrollY;
+    if (Math.abs(y - momentumLastY) > 0.25) {
+      momentumLastY = y;
+      momentumIdleFrames = 0;
+      update();
     } else {
-      window.scrollTo(0, 0);
+      momentumIdleFrames++;
     }
-  } else {
-    window.scrollTo(0, 0);
-  }
+    if (momentumIdleFrames < 18) {
+      momentumRaf = requestAnimationFrame(step);
+    } else {
+      momentumRaf = 0;
+    }
+  };
+  momentumRaf = requestAnimationFrame(step);
 }
 
-function boot() {
-  initPano('assets/pano/equirect.jpg?v=20261202a');
-  initSpin({
-    onReady: () => {
-      // Once all 120 exterior spin frames are in RAM, quietly warm the 8K cabin panorama
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(() => preloadPano(), { timeout: 2500 });
-      } else {
-        setTimeout(() => preloadPano(), 600);
-      }
-    },
-  });
-
-  // Wire all mode switcher buttons & links
-  document.querySelectorAll('[data-set-mode]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      const targetMode = el.dataset.setMode;
-      const href = el.getAttribute('href');
-      if (targetMode) {
-        e.preventDefault();
-        const anchor = href && href.startsWith('#') && href !== '#top' ? href : null;
-        setMode(targetMode, anchor);
-      }
-    });
-    // Start warming cabin panorama immediately on hover/touch of any "Step Inside" trigger
-    if (el.dataset.setMode === 'cabin') {
-      el.addEventListener('pointerenter', () => preloadPano(), { once: true, passive: true });
-      el.addEventListener('touchstart', () => preloadPano(), { once: true, passive: true });
-    }
-  });
-
-  // Escape key returns cleanly from Cabin or About Details back to the 360° exterior showcase
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mode !== 'spin') {
-      e.preventDefault();
-      setMode('spin');
-    }
-  });
-
-  // Support direct hash links (#the-car, #trip, #reserve, #inside)
-  function syncFromHash() {
-    const h = window.location.hash;
-    if (h === '#the-car' || h === '#trip' || h === '#reserve') {
-      setMode('details', h);
-    } else if (h === '#inside' || h === '#cabin') {
-      setMode('cabin');
-    }
+function applyMotionPreference(reduced) {
+  document.body.classList.toggle('is-reduced-motion', reduced);
+  if (motionBtn) {
+    motionBtn.setAttribute('aria-pressed', reduced ? 'true' : 'false');
+    motionBtn.textContent = reduced ? 'Motion: Off' : 'Motion';
   }
-  window.addEventListener('hashchange', syncFromHash);
+  measureLayout();
+  if (!reduced) update();
+}
+
+async function boot() {
+  measureLayout();
+  let saved = null;
+  try { saved = localStorage.getItem('lks_reduced_motion'); } catch (_) {}
+  applyMotionPreference(saved === '1');
+
+  if (motionBtn) {
+    motionBtn.addEventListener('click', () => {
+      const next = !document.body.classList.contains('is-reduced-motion');
+      try { localStorage.setItem('lks_reduced_motion', next ? '1' : '0'); } catch (_) {}
+      applyMotionPreference(next);
+    });
+  }
+
+  if (cabinBackBtn) cabinBackBtn.addEventListener('click', () => scrollToProgress(0.26));
+  if (cabinContinueBtn) cabinContinueBtn.addEventListener('click', () => scrollToProgress(0.68));
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('touchmove', startMomentumWatch, { passive: true });
+  window.addEventListener('touchend', startMomentumWatch, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', onResize, { passive: true });
+    window.visualViewport.addEventListener('scroll', onScroll, { passive: true });
+  }
 
   window.__LKS = {
-    getMode: () => mode,
-    setMode,
-    getSpinState,
+    getProgress: getProgressFromScroll,
+    getStage: () => getStage(getProgressFromScroll()),
+    film: filmController,
     getPanoState,
-    setSpinFrame: setFrame,
-    nudgeSpin,
+    getSpinState,
+    scrollToProgress,
   };
 
-  if (window.location.hash === '#the-car' || window.location.hash === '#trip' || window.location.hash === '#reserve') {
-    setMode('details', window.location.hash);
-  } else if (window.location.hash === '#inside' || window.location.hash === '#cabin') {
-    setMode('cabin');
-  } else {
-    setMode('spin');
-  }
+  initPano();
+  initSpin();
+  update();
+
+  await filmController.initFilm();
+  measureLayout();
+  update();
 }
 
 boot();
