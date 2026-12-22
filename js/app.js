@@ -3,11 +3,11 @@
  * Zero forced layout reflows during scroll: caches runway/stage dimensions on mount & resize only,
  * reads only compositor-cached `window.scrollY` inside rAF, and tracks iOS Safari touch momentum cleanly.
  */
-import { getStage } from './stage.js?v=20261221a';
-import { filmController } from './film.js?v=20261221a';
-import { applyLettering } from './lettering.js?v=20261221a';
-import { initPano, showPano, preloadPano, easeToEntry, getPanoState } from './pano.js?v=20261221a';
-import { initSpin, showSpin, preloadSpin, setFrame, getSpinState } from './spin.js?v=20261221a';
+import { getStage } from './stage.js?v=20261221b';
+import { filmController } from './film.js?v=20261221b';
+import { applyLettering } from './lettering.js?v=20261221b';
+import { initPano, showPano, preloadPano, easeToEntry, getPanoState } from './pano.js?v=20261221b';
+import { initSpin, showSpin, preloadSpin, setFrame, getSpinState } from './spin.js?v=20261221b';
 
 const runway = document.querySelector('[data-runway]');
 const stageEl = document.querySelector('[data-stage]');
