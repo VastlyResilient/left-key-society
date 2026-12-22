@@ -325,8 +325,8 @@ def process_film_b(is_p: bool, badge_data, a_f168_ref: np.ndarray = None):
                 t = 1.0 - smoothstep(i / 25.0)
                 s = 1.0 + t * (s0 - 1.0)
                 warped = apply_scale_shift(cleaned[i], s, t * tx0, t * ty0)
-                if i <= 10:
-                    tb = 1.0 - smoothstep(i / 10.0)
+                if i <= 3:
+                    tb = 1.0 - smoothstep(i / 3.0)
                     warped = np.clip(warped.astype(np.float32) * (1.0 - tb) + ref0.astype(np.float32) * tb, 0, 255).astype(np.uint8)
                 cleaned[i] = warped
 
