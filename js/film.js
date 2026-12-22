@@ -7,7 +7,7 @@
  * - Strict non-competing waterfall: streams Film A alone first (frame 0 paints in <150ms), then
  *   Film B, then fires `onReady` so the 360° cabin & 360° spin pre-warm cleanly with zero contention.
  */
-const CACHE_VER = '20261222b';
+const CACHE_VER = '20261222c';
 
 const DEFAULT_TIMELINE = {
   fps: 24,
@@ -453,20 +453,12 @@ export function createFilmController() {
       if (stage.beat === 'S0') return A.S0.start + (A.S0.end - A.S0.start) * stage.local;
       if (stage.beat === 'S1') return A.S1.start + (A.S1.end - A.S1.start) * stage.local;
       if (stage.beat === 'S2') return A.S2.start + (A.S2.end - A.S2.start) * stage.local;
-      // Trim 0.70s dead stationary hold at start of S3 so stepping into cabin moves smoothly immediately!
-      const s3ActiveStart = Math.min(A.S3.end - 0.5, A.S3.start + 0.70);
+      // Continuous S3 & reverse S4 with ZERO skipped frames (fixes 14-frame S2->S3 & mid-S4 teleport!)
       if (stage.beat === 'S3') {
-        return s3ActiveStart + (A.S3.end - s3ActiveStart) * stage.local;
+        return A.S3.start + (A.S3.end - A.S3.start) * stage.local;
       }
-      // S4 (step out + close door): 54% smooth reverse glide out of cabin -> 46% smooth door close (zero dead freeze!)
       if (stage.beat === 'S4') {
-        const split = 0.54;
-        if (stage.local <= split) {
-          const u = stage.local / split;
-          return A.S3.end - (A.S3.end - s3ActiveStart) * u;
-        }
-        const u = (stage.local - split) / (1.0 - split);
-        return A.S2.end - (A.S2.end - A.S2.start) * u;
+        return A.S3.end - (A.S3.end - A.S2.start) * stage.local;
       }
     }
     if (stage.film === 'B') {

@@ -220,9 +220,17 @@ export function showPano(on) {
   } else {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
-    // Ease quietly back toward ENTRY when leaving cabin plateau
+    // Snap cleanly back to ENTRY while hidden so re-entering Cabin NEVER whips from a previous 180° angle!
+    const ep = getEntryPitch();
+    yaw = ENTRY.yaw;
+    pitch = ep;
     targetYaw = ENTRY.yaw;
-    targetPitch = getEntryPitch();
+    targetPitch = ep;
+    document.querySelectorAll('[data-pano-view]').forEach((b) => {
+      const on = b.dataset.panoView === 'dash';
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
   }
 }
 

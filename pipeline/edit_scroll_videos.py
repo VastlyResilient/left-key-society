@@ -167,18 +167,17 @@ def suppress_s5_white_and_red_lights(img: np.ndarray, is_p: bool) -> np.ndarray:
         dark_bezel = (lum < 95.0).astype(np.uint8)
         # Dilate dark bezel vertically & horizontally to find the interior of the tail-light cavity only
         near_dark = cv2.dilate(dark_bezel, np.ones((15, 19), np.uint8), iterations=1) > 0
-        # Also verify dark pixels exist BOTH above and below within 16px (true narrow horizontal lamp strip!)
-        dark_above = cv2.dilate(dark_bezel, np.ones((14, 7), np.uint8), anchor=(3, 13), iterations=1) > 0
-        dark_below = cv2.dilate(dark_bezel, np.ones((14, 7), np.uint8), anchor=(3, 0), iterations=1) > 0
-        inside_lamp = near_dark & (dark_above | dark_below)
+        # Also verify dark bezel exists BOTH above AND below within 16px (true enclosed tail-light cavity, NEVER white trunk paint!)
+        dark_above = cv2.dilate(dark_bezel, np.ones((18, 7), np.uint8), anchor=(3, 17), iterations=1) > 0
+        dark_below = cv2.dilate(dark_bezel, np.ones((18, 7), np.uint8), anchor=(3, 0), iterations=1) > 0
+        inside_lamp = near_dark & dark_above & dark_below
 
-        bright_led = ((lum > 198.0) & inside_lamp).astype(np.float32)
-        if np.sum(bright_led) > 15:
-            bright_led = cv2.dilate(bright_led, np.ones((5, 7), np.uint8), iterations=1)
-            bright_led = cv2.GaussianBlur(bright_led, (9, 9), 0)
+        bright_led = ((lum > 208.0) & inside_lamp).astype(np.float32)
+        if np.sum(bright_led) > 12:
+            bright_led = cv2.dilate(bright_led, np.ones((3, 5), np.uint8), iterations=1)
+            bright_led = cv2.GaussianBlur(bright_led, (5, 5), 0)
             alpha = np.clip(bright_led * 1.15, 0.0, 1.0)[:, :, None]
-            # Cool unlit clear-lens metallic grey (~128-146, matching f0 & f95!)
-            target_l = np.clip(lum * 0.56, 75.0, 142.0)
+            target_l = np.clip(lum * 0.54, 75.0, 138.0)
             cool = np.stack([target_l * 1.04, target_l * 1.01, target_l * 0.98], axis=2)
             out[y0:y1, x0:x1] = np.clip(roi * (1.0 - alpha) + cool * alpha, 0, 255).astype(np.uint8)
 

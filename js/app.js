@@ -3,11 +3,11 @@
  * Zero forced layout reflows during scroll: caches runway/stage dimensions on mount & resize only,
  * reads only compositor-cached `window.scrollY` inside rAF, and tracks iOS Safari touch momentum cleanly.
  */
-import { getStage } from './stage.js?v=20261222b';
-import { filmController } from './film.js?v=20261222b';
-import { applyLettering } from './lettering.js?v=20261222b';
-import { initPano, showPano, preloadPano, easeToEntry, getPanoState } from './pano.js?v=20261222b';
-import { initSpin, showSpin, preloadSpin, setFrame, getSpinState } from './spin.js?v=20261222b';
+import { getStage } from './stage.js?v=20261222c';
+import { filmController } from './film.js?v=20261222c';
+import { applyLettering } from './lettering.js?v=20261222c';
+import { initPano, showPano, preloadPano, easeToEntry, getPanoState } from './pano.js?v=20261222c';
+import { initSpin, showSpin, preloadSpin, setFrame, getSpinState } from './spin.js?v=20261222c';
 
 const runway = document.querySelector('[data-runway]');
 const stageEl = document.querySelector('[data-stage]');
@@ -139,7 +139,11 @@ async function boot() {
   }
 
   if (cabinBackBtn) cabinBackBtn.addEventListener('click', () => scrollToProgress(0.26));
-  if (cabinContinueBtn) cabinContinueBtn.addEventListener('click', () => scrollToProgress(0.68));
+  if (cabinContinueBtn) cabinContinueBtn.addEventListener('click', () => scrollToProgress(0.75));
+  const navInside = document.querySelector('[data-nav-link="inside"]');
+  const navSpin = document.querySelector('[data-nav-link="spin"]');
+  if (navInside) navInside.addEventListener('click', (e) => { e.preventDefault(); scrollToProgress(0.56); });
+  if (navSpin) navSpin.addEventListener('click', (e) => { e.preventDefault(); scrollToProgress(0.92); });
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('touchmove', startMomentumWatch, { passive: true });

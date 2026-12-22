@@ -70,31 +70,38 @@ def calm_taillight_flashes(rgb, frame_idx, is_portrait):
     roi = out[y_top:y_bot, :]
     r, g, b = roi[:, :, 0], roi[:, :, 1], roi[:, :, 2]
 
-    # 1. Saturated red tail/brake/floor-glow suppression (never triggers on white paint or amber front markers
-    #    because front markers are strictly orange r>170, g>100, b<60 at front nose; red tail glow has r-g > 42 & r-b > 50)
-    red_strength = np.clip((r - np.maximum(g, b) - 36.0) / 70.0, 0.0, 1.0)
-    # Exclude lower bumper red reflectors only? No — calming overly glowing red pixels to dark smoked glass/neutral grey
-    # preserves subtle reflectors while completely eliminating glowing red brake lights & red wet-concrete puddles!
+    # 1. Saturated red tail/brake/floor-glow suppression inside strict car-body height band
+    #    (kills red 3rd brake light at #8, red tail lens at #8 and #40..#50, while preserving front amber markers!)
+    y_lens_bot = int(H * (0.60 if not is_portrait else 0.555))
+    lroi = out[y_top:y_lens_bot, :]
+    lr, lg, lb = lroi[:, :, 0], lroi[:, :, 1], lroi[:, :, 2]
+    is_amber_front = (lr > 140.0) & (lg > lb + 28.0) & (lg > 75.0)
+    red_lens = np.clip((lr - np.maximum(lg, lb) - 12.0) / 36.0, 0.0, 1.0) * (~is_amber_front).astype(np.float32)
+    red_lens *= (lr > 52.0).astype(np.float32)
+    if float(red_lens.max()) > 0.10:
+        mask = cv2.GaussianBlur(red_lens, (5, 5), 1.3)[..., None]
+        luma = (0.299 * lr + 0.587 * lg + 0.114 * lb)[..., None]
+        dark_neutral = np.clip(luma * 0.62, 16.0, 118.0)
+        lroi[:] = lroi * (1.0 - mask * 0.96) + dark_neutral * (mask * 0.96)
+
+    # Also suppress any strong red reflection on lower bumper/floor (high threshold 38 so warm tungsten stays untouched)
+    red_strength = np.clip((r - np.maximum(g, b) - 38.0) / 70.0, 0.0, 1.0)
     if float(red_strength.max()) > 0.15:
-        # Soft feather mask so edges never show hard transitions
         mask = cv2.GaussianBlur(red_strength, (9, 9), 2.0)[..., None]
         luma = (0.299 * r + 0.587 * g + 0.114 * b)[..., None]
-        # Replace glowing red with calm dark smoked glass / neutral dark concrete matching unlit anchors
         dark_neutral = np.clip(luma * 0.62, 12.0, 118.0)
-        roi[:] = roi * (1.0 - mask * 0.92) + dark_neutral * (mask * 0.92)
+        roi[:] = roi * (1.0 - mask * 0.90) + dark_neutral * (mask * 0.90)
 
-    # 2. Localized over-bright white tail-light flare suppression (e.g. spin L #33..#42 where clear lens glows pure 245+ white!)
+    # 2. Localized over-bright white tail-light flare suppression (e.g. spin L #4..#18 and #28..#46)
     if 28 <= frame_idx <= 46 or 4 <= frame_idx <= 20:
-        # Only inside upper tail-lens height band (avoid white paint which sits at 195-225; bright glowing LED hits >236!)
-        ty0 = int(H * (0.45 if not is_portrait else 0.45))
+        ty0 = int(H * (0.44 if not is_portrait else 0.45))
         ty1 = int(H * (0.56 if not is_portrait else 0.54))
         troi = out[ty0:ty1, :]
         tr, tg, tb = troi[:, :, 0], troi[:, :, 1], troi[:, :, 2]
-        hot_white = ((tr > 234) & (tg > 232) & (tb > 228)).astype(np.float32)
-        if float(hot_white.sum()) > 15:
+        hot_white = ((tr > 228) & (tg > 224) & (tb > 220)).astype(np.float32)
+        if float(hot_white.sum()) > 12:
             hmask = cv2.GaussianBlur(hot_white, (7, 7), 1.8)[..., None]
-            # Calm blown-out 250 white LED glare down to crisp dark-silver clear glass (~155)
-            troi[:] = troi * (1.0 - hmask * 0.36)
+            troi[:] = troi * (1.0 - hmask * 0.42)
 
     return np.clip(out + 0.5, 0, 255).astype(np.uint8)
 
@@ -151,19 +158,39 @@ def process_orientation(tag, src_sub, out_base, out_w, out_h, q):
     ym_sm = circular_smooth(ymids, sigma=3.0)
     cx_sm = circular_smooth(cxs, sigma=4.0)
 
-    # Target constant scale = gentle 65% pull toward median (keeps wide side profiles uncropped on phone while
-    # eliminating the huge +45-69% rear/front zoom-in jump at #015 and #075!)
-    med_bh = float(np.median(bh_sm))
+    # Target baseline = 25th-percentile bh (true natural distance of #0 & side profiles!),
+    # NEVER zoom in > 1.00 (fixes side-profile #40..#48 giant ballooning completely!) — only pull back zoomed front/rear!
+    target_bh = float(np.percentile(bh_sm, 28 if not is_p else 35))
     med_ym = float(np.median(ym_sm))
-    if is_p:
-        # On portrait, NEVER zoom in past 1.00 (preserve generous left/right margins!), only pull back zoomed rear/front!
-        scales = np.clip((med_bh / bh_sm) ** 0.65, 0.85, 1.00)
-    else:
-        scales = np.clip((med_bh / bh_sm) ** 0.65, 0.84, 1.14)
-    scales = circular_smooth(scales, sigma=2.5)
-    dys = circular_smooth((med_ym - ym_sm) * 0.72, sigma=2.5)
-    # Gentle horizontal centering only on L (keeps car nicely centered without side clipping)
-    dxs = circular_smooth((0.50 - cx_sm) * (0.28 if not is_p else 0.12), sigma=3.5)
+    scales = np.clip((target_bh / bh_sm) ** 0.72, 0.78 if not is_p else 0.84, 1.00)
+    scales = circular_smooth(scales, sigma=3.5)
+    dys = circular_smooth((med_ym - ym_sm) * 0.65, sigma=3.5)
+    dxs = circular_smooth((0.50 - cx_sm) * (0.20 if not is_p else 0.10), sigma=4.0)
+
+    stab_frames = []
+    for k in range(120):
+        cleaned = calm_taillight_flashes(raw_frames[k], k, is_p)
+        stab_frames.append(stabilize_frame(cleaned, scales[k], dys[k], dxs[k], out_w, out_h))
+
+    # Seamless 360° loop closure: ECC-align frame #119 -> #0 and ramp smoothly across #105..#119 so wrap has ZERO jump!
+    g_src = cv2.cvtColor(stab_frames[119], cv2.COLOR_RGB2GRAY).astype(np.float32)
+    g_dst = cv2.cvtColor(stab_frames[0], cv2.COLOR_RGB2GRAY).astype(np.float32)
+    warp_m = np.eye(2, 3, dtype=np.float32)
+    try:
+        cv2.findTransformECC(g_src, g_dst, warp_m, cv2.MOTION_EUCLIDEAN, (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 60, 1e-4))
+        w_tx, w_ty = float(np.clip(warp_m[0, 2], -40, 40)), float(np.clip(warp_m[1, 2], -30, 30))
+        # Apply ramped translation across #105..#119 + gentle 2-frame closure blend at #118..#119
+        for k in range(105, 120):
+            t = (k - 105) / 14.0
+            t = t * t * (3.0 - 2.0 * t)
+            M = np.array([[1.0, 0.0, t * w_tx], [0.0, 1.0, t * w_ty]], dtype=np.float32)
+            shifted = cv2.warpAffine(stab_frames[k], M, (out_w, out_h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+            if k >= 117:
+                tb = ((k - 116) / 4.0) * 0.65
+                shifted = np.clip(shifted.astype(np.float32) * (1.0 - tb) + stab_frames[0].astype(np.float32) * tb, 0, 255).astype(np.uint8)
+            stab_frames[k] = shifted
+    except cv2.error:
+        pass
 
     encoded = [None] * 120
     audit_tiles = []
@@ -171,8 +198,7 @@ def process_orientation(tag, src_sub, out_base, out_w, out_h, q):
     new_bhs = []
 
     for k in range(120):
-        cleaned = calm_taillight_flashes(raw_frames[k], k, is_p)
-        stab = stabilize_frame(cleaned, scales[k], dys[k], dxs[k], out_w, out_h)
+        stab = stab_frames[k]
         nbh, _, _ = measure_car_geometry(stab, is_p)
         new_bhs.append(nbh)
 

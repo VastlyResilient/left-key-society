@@ -205,8 +205,8 @@ body.is-released .topbar {
   height: 1px;
   pointer-events: none;
 }
-.runway-anchor--cabin { top: 54%; }
-.runway-anchor--spin  { top: 90%; }
+.runway-anchor--cabin { top: 50.4%; }
+.runway-anchor--spin  { top: 82.8%; }
 
 .stage {
   position: -webkit-sticky;
