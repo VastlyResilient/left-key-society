@@ -7,18 +7,27 @@
  */
 export const ENTRY = Object.freeze({
   yaw: 0.0,
-  pitch: -9.0,
+  pitch: -7.0,
+  pitchL: -7.0,
+  pitchP: -8.0,
   fovL: 70.0,
-  fovP: 60.0,
+  fovP: 64.0,
 });
 
 export const VIEWS = Object.freeze({
-  dash:      { yaw: 0.0,    pitch: -10.0 },
+  dash:      { yaw: 0.0,    pitch: -7.0 },
   driver:    { yaw: -46.0,  pitch: -10.0 },
   passenger: { yaw: 46.0,   pitch: -10.0 },
   rear:      { yaw: 180.0,  pitch: -8.0 },
   console:   { yaw: 0.0,    pitch: -24.0 },
 });
+
+function getEntryPitch() {
+  const canvas = canvasEl();
+  const w = Math.max(1, canvas ? canvas.clientWidth : window.innerWidth);
+  const h = Math.max(1, canvas ? canvas.clientHeight : window.innerHeight);
+  return (w / h) < 0.85 ? ENTRY.pitchP : ENTRY.pitchL;
+}
 
 const wrapEl = () => document.querySelector('[data-pano-wrap]');
 const canvasEl = () => document.querySelector('[data-pano-canvas]');
@@ -179,7 +188,7 @@ export function lookAt(yawDeg, pitchDeg) {
 }
 
 export function easeToEntry() {
-  lookAt(ENTRY.yaw, ENTRY.pitch);
+  lookAt(ENTRY.yaw, getEntryPitch());
 }
 
 let panoStarted = false;
@@ -213,7 +222,7 @@ export function showPano(on) {
     rafId = 0;
     // Ease quietly back toward ENTRY when leaving cabin plateau
     targetYaw = ENTRY.yaw;
-    targetPitch = ENTRY.pitch;
+    targetPitch = getEntryPitch();
   }
 }
 
@@ -225,6 +234,8 @@ export function initPano(panoSrc = 'assets/pano/equirect.jpg') {
   const canvas = canvasEl();
   if (!canvas) return;
   pendingPanoSrc = panoSrc;
+  pitch = getEntryPitch();
+  targetPitch = pitch;
   initWebGL(canvas);
 
   // Horizontal drag rotates panorama; vertical touch swipes pass freely to page scroll!

@@ -7,7 +7,7 @@
  *   calling `bmp.close()` on eviction) for locked 60 FPS zero-lag back-angle rotation!
  */
 const FRAME_COUNT = 120;
-const CACHE_VER = '20261221b';
+const CACHE_VER = '20261222a';
 const MAX_DECODE_CONCURRENCY = 4;
 
 const wrapEl = () => document.querySelector('[data-spin-wrap]');

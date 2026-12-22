@@ -10,7 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261221b" />
+  <link rel="preload" as="image" href="assets/film/poster-l.jpg?v=20261222a" media="(min-aspect-ratio: 4/5)" />
+  <link rel="preload" as="image" href="assets/film/poster-p.jpg?v=20261222a" media="(max-aspect-ratio: 4/5)" />
+  <link rel="stylesheet" href="style.css?v=20261222a" />
 </head>
 <body>
   <a class="skip-link" href="#the-car">Skip film to vehicle details</a>
@@ -47,11 +49,13 @@
         <!-- Layer 1: Unified 60fps binary WebP sequence canvas (orientation-matched poster beneath for instant first paint) -->
         <div class="stage__media" data-stage-media>
           <picture style="display:contents">
-            <source media="(max-aspect-ratio: 4/5)" srcset="assets/film/poster-p.jpg" />
+            <source media="(max-aspect-ratio: 4/5)" srcset="assets/film/poster-p.jpg?v=20261222a" />
             <img
               class="stage__poster"
               data-poster
-              src="assets/film/poster-l.jpg"
+              src="assets/film/poster-l.jpg?v=20261222a"
+              fetchpriority="high"
+              decoding="async"
               alt="2014 Porsche 911 Carrera Cabriolet parked roof-down on a wet nocturnal hangar apron"
             />
           </picture>
@@ -135,6 +139,9 @@
               </button>
             </div>
           </div>
+
+          <!-- Bottom-center whisper-thin scroll cue hairline at p=0 (zero text) -->
+          <div class="scroll-cue" data-reveal="scroll-cue" aria-hidden="true"><span></span></div>
 
           <!-- Bottom-right chapter progress ticks (matching reel 0005.png / 0016.png) -->
           <div class="ticks" data-reveal="ticks" aria-hidden="true">
@@ -281,6 +288,6 @@
     </style>
   </noscript>
 
-  <script type="module" src="js/app.js?v=20261221b"></script>
+  <script type="module" src="js/app.js?v=20261222a"></script>
 </body>
 </html>

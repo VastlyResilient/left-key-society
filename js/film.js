@@ -7,7 +7,7 @@
  * - Strict non-competing waterfall: streams Film A alone first (frame 0 paints in <150ms), then
  *   Film B, then fires `onReady` so the 360° cabin & 360° spin pre-warm cleanly with zero contention.
  */
-const CACHE_VER = '20261221b';
+const CACHE_VER = '20261222a';
 
 const DEFAULT_TIMELINE = {
   fps: 24,
@@ -33,9 +33,8 @@ const DEFAULT_TIMELINE = {
   },
 };
 
-const SEQ_COUNTS = { A: 140, B: 40 };
+const SEQ_COUNTS = { A: 220, B: 60 };
 const MAX_DECODE_CONCURRENCY = 4;
-const PINNED_SEQ = new Set(['A:0', 'A:35', 'A:70', 'A:105', 'A:139', 'B:0', 'B:39']);
 
 export function createFilmController() {
   const seqCanvas = document.querySelector('[data-seq-canvas]');
@@ -114,12 +113,29 @@ export function createFilmController() {
     if (seqCanvas) seqCanvas.classList.remove('is-active');
   }
 
+  function getPinnedSet() {
+    const cA = bundles.A.meta?.count || SEQ_COUNTS.A;
+    const cB = bundles.B.meta?.count || SEQ_COUNTS.B;
+    const lastA = Math.max(0, cA - 1);
+    const lastB = Math.max(0, cB - 1);
+    return new Set([
+      'A:0',
+      `A:${Math.round(lastA * 0.25)}`,
+      `A:${Math.round(lastA * 0.5)}`,
+      `A:${Math.round(lastA * 0.75)}`,
+      `A:${lastA}`,
+      'B:0',
+      `B:${lastB}`,
+    ]);
+  }
+
   function evictBmpCache(focusFilm, focusIdx) {
+    const pinned = getPinnedSet();
     while (bmpCache.size > maxDecoded) {
       let farKey = null;
       let farDist = -1;
       for (const k of bmpCache.keys()) {
-        if (PINNED_SEQ.has(k)) continue;
+        if (pinned.has(k)) continue;
         const [f, rawI] = k.split(':');
         const i = Number(rawI);
         const dist = f === focusFilm ? Math.abs(i - focusIdx) : 1000 + Math.abs(i);
@@ -214,15 +230,18 @@ export function createFilmController() {
       list.push([f, i]);
     };
 
-    // 1. Exact target frame first
+    // 1. Exact target frame first + nearest Pass-1 stride-12 frame for 0ms early-load jumps
     want(focusFilm, focusIdx);
-    // 2. Directional predictive lookahead (10 ahead, 5 behind) -> 0ms canvas paint!
-    for (let s = 1; s <= 10; s++) {
+    const count = bundles[focusFilm].meta?.count || SEQ_COUNTS[focusFilm];
+    const p1Near = Math.min(count - 1, Math.max(0, Math.round(focusIdx / 12) * 12));
+    want(focusFilm, p1Near);
+    // 2. Directional predictive lookahead (12 ahead, 6 behind) -> 0ms canvas paint!
+    for (let s = 1; s <= 12; s++) {
       want(focusFilm, focusIdx + seqDir * s);
-      if (s <= 5) want(focusFilm, focusIdx - seqDir * s);
+      if (s <= 6) want(focusFilm, focusIdx - seqDir * s);
     }
     // 3. Pinned anchors for instant Home/End/beat cuts
-    for (const pk of PINNED_SEQ) {
+    for (const pk of getPinnedSet()) {
       const [pf, pi] = pk.split(':');
       want(pf, Number(pi));
     }
@@ -377,7 +396,7 @@ export function createFilmController() {
 
   function applyPoster(currentOrient) {
     const sfx = currentOrient.toLowerCase();
-    if (posterEl) posterEl.src = `assets/film/poster-${sfx}.jpg`;
+    if (posterEl) posterEl.src = `assets/film/poster-${sfx}.jpg?v=${CACHE_VER}`;
   }
 
   function startForOrientation(nextOrient) {
@@ -434,8 +453,21 @@ export function createFilmController() {
       if (stage.beat === 'S0') return A.S0.start + (A.S0.end - A.S0.start) * stage.local;
       if (stage.beat === 'S1') return A.S1.start + (A.S1.end - A.S1.start) * stage.local;
       if (stage.beat === 'S2') return A.S2.start + (A.S2.end - A.S2.start) * stage.local;
-      if (stage.beat === 'S3') return A.S3.start + (A.S3.end - A.S3.start) * stage.local;
-      if (stage.beat === 'S4') return A.S3.end - (A.S3.end - A.S2.start) * stage.local;
+      // Trim 0.70s dead stationary hold at start of S3 so stepping into cabin moves smoothly immediately!
+      const s3ActiveStart = Math.min(A.S3.end - 0.5, A.S3.start + 0.70);
+      if (stage.beat === 'S3') {
+        return s3ActiveStart + (A.S3.end - s3ActiveStart) * stage.local;
+      }
+      // S4 (step out + close door): 54% smooth reverse glide out of cabin -> 46% smooth door close (zero dead freeze!)
+      if (stage.beat === 'S4') {
+        const split = 0.54;
+        if (stage.local <= split) {
+          const u = stage.local / split;
+          return A.S3.end - (A.S3.end - s3ActiveStart) * u;
+        }
+        const u = (stage.local - split) / (1.0 - split);
+        return A.S2.end - (A.S2.end - A.S2.start) * u;
+      }
     }
     if (stage.film === 'B') {
       const B = tl.B;

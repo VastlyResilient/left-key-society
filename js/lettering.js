@@ -36,6 +36,7 @@ function getEls() {
     cabin: document.querySelector('[data-reveal="cabin"]'),
     walkSpec: document.querySelector('[data-reveal="walk-spec"]'),
     spinBar: document.querySelector('[data-reveal="spin-bar"]'),
+    scrollCue: document.querySelector('[data-reveal="scroll-cue"]'),
   };
   return els;
 }
@@ -66,6 +67,10 @@ function setNode(el, alpha, shiftPx = 12, interactiveThreshold = 0.75) {
 
 export function applyLettering(p, stage) {
   const n = getEls();
+
+  // T0: Subtle non-text opening scroll cue hairline (visible at p=0, fades cleanly out by p=0.04)
+  const reduced = document.body.classList.contains('is-reduced-motion');
+  setNode(n.scrollCue, reduced ? 0 : 1 - ramp(p, 0.0, 0.04), 6, 2.0);
 
   // T1: Location eyebrow (Worcester, MA · 01610) — enters in S0, exits before door opens
   setNode(n.loc, windowAlpha(p, 0.02, 0.06, 0.21, 0.25), 10, 0.5);

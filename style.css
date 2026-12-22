@@ -408,15 +408,15 @@ body.is-released .topbar {
   color: var(--muted);
 }
 
-/* Cabin UI Dock (reconstructed from reel frame 0092.png) */
+/* Cabin UI Dock (compact so steering-wheel Porsche crest stays 100% unobstructed) */
 .cabin-dock {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: clamp(18px, 3vh, 32px);
+  bottom: clamp(12px, 2.2vh, 22px);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   opacity: 0;
   pointer-events: none;
 }
@@ -428,7 +428,7 @@ body.is-released .topbar {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -437,17 +437,17 @@ body.is-released .topbar {
 }
 
 .cabin-dock__name {
-  margin: 0 0 4px;
-  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  margin: 0 0 3px;
+  font-size: clamp(1.35rem, 2.05vw, 1.9rem);
   font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.025em;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.78);
 }
 
 .cabin-dock__spec {
   margin: 0;
-  font-size: clamp(0.8125rem, 1vw, 0.9375rem);
+  font-size: clamp(0.75rem, 0.9vw, 0.875rem);
   color: var(--muted);
 }
 
@@ -469,7 +469,7 @@ body.is-released .topbar {
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: rgba(12, 14, 18, 0.65);
-  aspect-ratio: 16 / 7;
+  aspect-ratio: 16 / 6;
   overflow: hidden;
   cursor: pointer;
   min-height: 44px;
@@ -553,6 +553,31 @@ body.is-released .topbar {
   min-height: 50px;
   padding: 0 28px;
   font-size: 0.9375rem;
+}
+
+/* Whisper-thin non-text scroll hairline at p=0 */
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 3.6vh, 36px);
+  margin-left: -1px;
+  width: 2px;
+  height: 36px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+.scroll-cue span {
+  display: block;
+  width: 100%;
+  height: 55%;
+  background: var(--gold);
+  animation: scroll-cue-pulse 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes scroll-cue-pulse {
+  0% { transform: translateY(-100%); opacity: 0.2; }
+  45% { opacity: 1; }
+  100% { transform: translateY(200%); opacity: 0; }
 }
 
 /* Bottom-right progress ticks (matching reel 0005.png / 0016.png) */
@@ -766,7 +791,8 @@ body.is-released .editorial__bg {
     grid-template-columns: auto 1fr auto;
     gap: 8px;
   }
-  .topbar__nav {
+  .topbar__nav,
+  .topbar__motion {
     display: none;
   }
   .topbar__wordmark {
@@ -793,6 +819,21 @@ body.is-released .editorial__bg {
       linear-gradient(to bottom, rgba(7, 8, 10, 0.60) 0%, rgba(7, 8, 10, 0.0) 18%),
       linear-gradient(to top, rgba(7, 8, 10, 0.90) 0%, rgba(7, 8, 10, 0.58) 26%, rgba(7, 8, 10, 0.0) 50%);
   }
+  .cabin-dock {
+    bottom: 14px;
+    gap: 10px;
+  }
+  .cabin-dock__name {
+    font-size: 1.25rem;
+    margin-bottom: 0;
+  }
+  .cabin-dock__spec {
+    display: none;
+  }
+  .cabin-dock__controls .pill {
+    padding: 0 16px;
+    font-size: 0.75rem;
+  }
   .cabin-strip {
     display: flex;
     overflow-x: auto;
@@ -801,7 +842,8 @@ body.is-released .editorial__bg {
     padding-bottom: 4px;
   }
   .cabin-thumb {
-    flex: 0 0 128px;
+    flex: 0 0 118px;
+    aspect-ratio: 16 / 8;
     scroll-snap-align: start;
   }
   .spin-bar {
