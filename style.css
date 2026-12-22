@@ -304,6 +304,13 @@ body.is-released .topbar {
   touch-action: pan-y;
   cursor: grab;
 }
+.stage__spin-canvas {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.stage__spin-canvas.is-ready {
+  opacity: 1;
+}
 .stage__pano-canvas:active,
 .stage__spin-canvas:active {
   cursor: grabbing;

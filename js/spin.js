@@ -7,7 +7,7 @@
  *   calling `bmp.close()` on eviction) for locked 60 FPS zero-lag back-angle rotation!
  */
 const FRAME_COUNT = 120;
-const CACHE_VER = '20261202b';
+const CACHE_VER = '20261221a';
 const MAX_DECODE_CONCURRENCY = 4;
 
 const wrapEl = () => document.querySelector('[data-spin-wrap]');
@@ -44,6 +44,7 @@ let ch = 0;
 let cachedGradKey = '';
 let cachedGTop = null;
 let cachedGBot = null;
+let hasPainted = false;
 
 function wrapIdx(i) {
   return ((Math.round(i) % FRAME_COUNT) + FRAME_COUNT) % FRAME_COUNT;
@@ -163,6 +164,9 @@ async function loadBundle(nextOrient) {
   bundleBytesLoaded = 0;
   bundleTotalBytes = 0;
   bundleReady = false;
+  hasPainted = false;
+  const c = canvasEl();
+  if (c) c.classList.remove('is-ready');
   clearCache();
 
   try {
@@ -278,6 +282,10 @@ function draw() {
     ctx.fillRect(0, dy - 2, w, feather + 2);
     ctx.fillStyle = cachedGBot;
     ctx.fillRect(0, dy + dh - feather, w, feather + 2);
+  }
+  if (!hasPainted) {
+    hasPainted = true;
+    canvas.classList.add('is-ready');
   }
 }
 

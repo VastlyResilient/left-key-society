@@ -182,6 +182,21 @@ export function easeToEntry() {
   lookAt(ENTRY.yaw, ENTRY.pitch);
 }
 
+let panoStarted = false;
+let pendingPanoSrc = 'assets/pano/equirect.jpg';
+
+export function preloadPano() {
+  if (panoStarted) return;
+  panoStarted = true;
+  panoImg = new Image();
+  panoImg.crossOrigin = 'anonymous';
+  panoImg.onload = () => {
+    uploadTexture(panoImg);
+    if (active) draw();
+  };
+  panoImg.src = pendingPanoSrc;
+}
+
 export function showPano(on) {
   const wrap = wrapEl();
   active = Boolean(on);
@@ -190,6 +205,7 @@ export function showPano(on) {
     wrap.setAttribute('aria-hidden', active ? 'false' : 'true');
   }
   if (active) {
+    preloadPano();
     draw();
     if (!rafId) tick();
   } else {
@@ -208,15 +224,8 @@ export function getPanoState() {
 export function initPano(panoSrc = 'assets/pano/equirect.jpg') {
   const canvas = canvasEl();
   if (!canvas) return;
+  pendingPanoSrc = panoSrc;
   initWebGL(canvas);
-
-  panoImg = new Image();
-  panoImg.crossOrigin = 'anonymous';
-  panoImg.onload = () => {
-    uploadTexture(panoImg);
-    if (active) draw();
-  };
-  panoImg.src = panoSrc;
 
   // Horizontal drag rotates panorama; vertical touch swipes pass freely to page scroll!
   let drag = null;

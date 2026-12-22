@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261202b" />
+  <link rel="stylesheet" href="style.css?v=20261221a" />
 </head>
 <body>
   <a class="skip-link" href="#the-car">Skip film to vehicle details</a>
@@ -44,55 +44,18 @@
       <div id="stage-spin" class="runway-anchor runway-anchor--spin" aria-hidden="true"></div>
 
       <div class="stage" data-stage>
-        <!-- Layer 1: Dual scrubbable films (no src in markup — chosen by aspect ratio before load per mobile parity) -->
+        <!-- Layer 1: Unified 60fps binary WebP sequence canvas (orientation-matched poster beneath for instant first paint) -->
         <div class="stage__media" data-stage-media>
-          <img
-            class="stage__poster"
-            data-poster
-            src="assets/film/poster-l.jpg"
-            alt="2014 Porsche 911 Carrera Cabriolet parked roof-down on a wet nocturnal hangar apron"
-          />
-          <video
-            class="stage__video is-active"
-            data-film="A"
-            data-src-l="assets/film/a-l-1440.mp4?v=20261202b"
-            data-src-l-uhd="assets/film/a-l-2160.mp4"
-            data-src-p="assets/film/a-p-1080.mp4?v=20261202b"
-            data-src-p-uhd="assets/film/a-p-1440.mp4"
-            data-poster-l="assets/film/poster-l.jpg"
-            data-poster-p="assets/film/poster-p.jpg"
-            muted
-            playsinline
-            webkit-playsinline
-            preload="auto"
-            aria-hidden="true"
-          ></video>
-          <video
-            class="stage__video"
-            data-film="B"
-            data-src-l="assets/film/b-l-1440.mp4?v=20261202b"
-            data-src-l-uhd="assets/film/b-l-2160.mp4"
-            data-src-p="assets/film/b-p-1080.mp4?v=20261202b"
-            data-src-p-uhd="assets/film/b-p-1440.mp4"
-            data-poster-l="assets/stills/r1-l.jpg"
-            data-poster-p="assets/stills/r1-p.jpg"
-            muted
-            playsinline
-            webkit-playsinline
-            preload="auto"
-            aria-hidden="true"
-          ></video>
+          <picture style="display:contents">
+            <source media="(max-aspect-ratio: 4/5)" srcset="assets/film/poster-p.jpg" />
+            <img
+              class="stage__poster"
+              data-poster
+              src="assets/film/poster-l.jpg"
+              alt="2014 Porsche 911 Carrera Cabriolet parked roof-down on a wet nocturnal hangar apron"
+            />
+          </picture>
           <canvas class="stage__seq-canvas" data-seq-canvas aria-hidden="true"></canvas>
-
-          <!-- High-resolution 4K rest-stop stills (AVIF with JPEG fallback; fade cleanly over paused video when scrolling stops) -->
-          <picture style="display:contents">
-            <source type="image/avif" data-rest-avif="R1" />
-            <img class="stage__rest" data-rest="R1" alt="" aria-hidden="true" />
-          </picture>
-          <picture style="display:contents">
-            <source type="image/avif" data-rest-avif="R2" />
-            <img class="stage__rest" data-rest="R2" alt="" aria-hidden="true" />
-          </picture>
         </div>
 
         <!-- Layer 2: Interactive 360 Cabin Panorama (Beat C, p=0.50..0.62) -->
@@ -151,23 +114,23 @@
             </div>
             <div class="cabin-strip" role="tablist" aria-label="Cabin preset viewpoints" data-cabin-strip>
               <button type="button" class="cabin-thumb is-active" role="tab" aria-selected="true" data-pano-view="dash">
-                <img src="assets/pano/thumb-dash.jpg" alt="" />
+                <img src="assets/pano/thumb-dash.jpg" loading="lazy" alt="" />
                 <span>Dash</span>
               </button>
               <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="driver">
-                <img src="assets/pano/thumb-driver.jpg" alt="" />
+                <img src="assets/pano/thumb-driver.jpg" loading="lazy" alt="" />
                 <span>Driver</span>
               </button>
               <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="passenger">
-                <img src="assets/pano/thumb-passenger.jpg" alt="" />
+                <img src="assets/pano/thumb-passenger.jpg" loading="lazy" alt="" />
                 <span>Passenger</span>
               </button>
               <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="rear">
-                <img src="assets/pano/thumb-rear.jpg" alt="" />
+                <img src="assets/pano/thumb-rear.jpg" loading="lazy" alt="" />
                 <span>Rear</span>
               </button>
               <button type="button" class="cabin-thumb" role="tab" aria-selected="false" data-pano-view="console">
-                <img src="assets/pano/thumb-console.jpg" alt="" />
+                <img src="assets/pano/thumb-console.jpg" loading="lazy" alt="" />
                 <span>Console</span>
               </button>
             </div>
@@ -318,6 +281,6 @@
     </style>
   </noscript>
 
-  <script type="module" src="js/app.js?v=20261202b"></script>
+  <script type="module" src="js/app.js?v=20261221a"></script>
 </body>
 </html>

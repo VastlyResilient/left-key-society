@@ -3,11 +3,11 @@
  * Zero forced layout reflows during scroll: caches runway/stage dimensions on mount & resize only,
  * reads only compositor-cached `window.scrollY` inside rAF, and tracks iOS Safari touch momentum cleanly.
  */
-import { getStage } from './stage.js?v=20261202b';
-import { filmController } from './film.js?v=20261202b';
-import { applyLettering } from './lettering.js?v=20261202b';
-import { initPano, showPano, easeToEntry, getPanoState } from './pano.js?v=20261202b';
-import { initSpin, showSpin, preloadSpin, setFrame, getSpinState } from './spin.js?v=20261202b';
+import { getStage } from './stage.js?v=20261221a';
+import { filmController } from './film.js?v=20261221a';
+import { applyLettering } from './lettering.js?v=20261221a';
+import { initPano, showPano, preloadPano, easeToEntry, getPanoState } from './pano.js?v=20261221a';
+import { initSpin, showSpin, preloadSpin, setFrame, getSpinState } from './spin.js?v=20261221a';
 
 const runway = document.querySelector('[data-runway]');
 const stageEl = document.querySelector('[data-stage]');
@@ -66,6 +66,9 @@ function update() {
       setFrame(0);
     }
     lastMode = stage.mode;
+  }
+  if (stage.beat === 'S3') {
+    preloadPano();
   }
   if (stage.beat === 'S4' || stage.beat === 'S5') {
     preloadSpin();
@@ -160,7 +163,16 @@ async function boot() {
   initSpin();
   update();
 
-  await filmController.initFilm();
+  await filmController.initFilm({
+    onFilmADone: () => {
+      // Once Film A is 100% in RAM, warm Cabin 360° panorama immediately (no contention with boot!)
+      preloadPano();
+    },
+    onFilmBDone: () => {
+      // Once Film B is 100% in RAM, warm Exterior 360° spin bundle so p=0.86 is instant!
+      preloadSpin();
+    },
+  });
   measureLayout();
   update();
 }

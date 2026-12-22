@@ -1,13 +1,14 @@
 /**
- * Zero-Lag Scroll-Scrubbed Dual-Film Engine (`js/film.js`).
- * - Desktop (`L`): Zero-B-frame (`-bf 0 -g 6`) H.264 scrub masters (`a-l-1440.mp4`, `b-l-1440.mp4`) with
- *   instant HTTP Range start + seamless background `fetch() -> Blob -> objectURL` RAM upgrade so every
- *   forward/reverse seek runs at 0ms network latency with latest-target `seeking`/`seeked` queuing.
- * - Mobile Portrait (`P`, iPhone Safari / Android): Two single-request binary WebP packs (`seq-a-p.bin` 5.26MB
- *   140f + `seq-b-p.bin` 1.32MB 40f, `540x960`) streamed progressively via `ReadableStream` directly into
- *   in-RAM `Uint8Array`s + off-main-thread `createImageBitmap` decode + strictly bounded 36-frame LRU cache
- *   (`bmp.close()` on eviction, <= 74MB GPU RAM — 100% immune to iOS Safari Jetsam & Low Power Mode!).
+ * Unified 60 FPS Zero-Lag Scroll-Scrubbed Canvas Sequence Engine (`js/film.js`).
+ * - Runs the exact same single-request progressive binary WebP + off-thread `createImageBitmap` +
+ *   bounded LRU canvas architecture on BOTH Desktop (`seq-a-l.bin` / `seq-b-l.bin`) AND Phone
+ *   (`seq-a-p.bin` / `seq-b-p.bin`) — eliminating ALL `<video>` Range/Blob traffic jams,
+ *   `net::ERR_ABORTED`, `seeking: true` freeze-ups, and iPhone Low Power Mode stalls!
+ * - Strict non-competing waterfall: streams Film A alone first (frame 0 paints in <150ms), then
+ *   Film B, then fires `onReady` so the 360° cabin & 360° spin pre-warm cleanly with zero contention.
  */
+const CACHE_VER = '20261221a';
+
 const DEFAULT_TIMELINE = {
   fps: 24,
   L: {
@@ -33,47 +34,40 @@ const DEFAULT_TIMELINE = {
 };
 
 const SEQ_COUNTS = { A: 140, B: 40 };
-const SEQ_MAX_DECODED = 36; // 36 x 540x960 RGBA = ~74 MB max GPU RAM (zero iPhone Jetsam crash!)
-const SEQ_MAX_DECODE_CONCURRENCY = 4;
-const PINNED_SEQ = new Set(['A:0', 'A:70', 'A:105', 'A:139', 'B:0', 'B:39']);
+const MAX_DECODE_CONCURRENCY = 4;
+const PINNED_SEQ = new Set(['A:0', 'A:35', 'A:70', 'A:105', 'A:139', 'B:0', 'B:39']);
 
 export function createFilmController() {
-  const vidA = document.querySelector('[data-film="A"]');
-  const vidB = document.querySelector('[data-film="B"]');
   const seqCanvas = document.querySelector('[data-seq-canvas]');
   const posterEl = document.querySelector('[data-poster]');
-  const restR1 = document.querySelector('[data-rest="R1"]');
-  const restR2 = document.querySelector('[data-rest="R2"]');
-  const restR1Avif = document.querySelector('[data-rest-avif="R1"]');
-  const restR2Avif = document.querySelector('[data-rest-avif="R2"]');
   const mqPortrait = window.matchMedia('(max-aspect-ratio: 4/5)');
 
   let timeline = DEFAULT_TIMELINE;
   let orient = mqPortrait.matches ? 'P' : 'L';
-  let renderer = orient === 'P' && seqCanvas ? 'sequence' : 'video';
+  const renderer = 'sequence';
   let activeFilm = 'A';
   const desiredTime = { A: 0, B: 0 };
-  const pendingSeek = { A: null, B: null };
-  const unlockedKey = { A: false, B: false };
-  const blobUpgraded = { A: false, B: false };
-  let idleTimer = null;
-  let restShown = false;
+  let onFilmADoneCb = null;
+  let onFilmBDoneCb = null;
 
-  // --- Mobile Binary WebP Bundle State (2 requests total, 0ms RAM seek!) ---
+  // Progressive binary WebP bundle state (strictly 1 stream at a time!)
+  let bundleGen = 0;
+  let bundleAbort = null;
   const bundles = {
     A: { meta: null, bytes: null, received: 0, loading: false, done: false, failed: false },
     B: { meta: null, bytes: null, received: 0, loading: false, done: false, failed: false },
   };
-  const bmpCache = new Map();      // key "A:0" -> ImageBitmap | HTMLImageElement
+  const bmpCache = new Map(); // key "A:0" -> ImageBitmap | HTMLImageElement
   const decodeInflight = new Set();
   const seqTargetIdx = { A: 0, B: 0 };
-  let seqLastIdx = { A: 0, B: 0 };
+  const seqLastIdx = { A: 0, B: 0 };
   let seqDir = 1;
   let seqHasPainted = false;
   let seqDrawn = { film: 'A', idx: -1 };
   let seqDrawPending = false;
+  let maxDecoded = orient === 'P' ? 36 : 48;
 
-  // Cached 2D canvas context & geometry (zero per-frame gradient allocations!)
+  // Cached 2D canvas geometry (zero per-frame heap allocations)
   let seqCtx = null;
   let cachedW = 0;
   let cachedH = 0;
@@ -88,7 +82,7 @@ export function createFilmController() {
   }
 
   function timeToSeqIdx(filmKey, seconds) {
-    const tl = timeline.P?.[filmKey] || DEFAULT_TIMELINE.P[filmKey];
+    const tl = timeline[orient]?.[filmKey] || DEFAULT_TIMELINE.L[filmKey];
     const dur = Math.max(0.001, tl?.duration ?? (filmKey === 'A' ? 14.0 : 4.0));
     const count = bundles[filmKey].meta?.count || SEQ_COUNTS[filmKey];
     const norm = Math.max(0, Math.min(1, (Number(seconds) || 0) / dur));
@@ -96,7 +90,7 @@ export function createFilmController() {
   }
 
   function seqIdxToTime(filmKey, idx) {
-    const tl = timeline.P?.[filmKey] || DEFAULT_TIMELINE.P[filmKey];
+    const tl = timeline[orient]?.[filmKey] || DEFAULT_TIMELINE.L[filmKey];
     const dur = tl?.duration ?? (filmKey === 'A' ? 14.0 : 4.0);
     const count = bundles[filmKey].meta?.count || SEQ_COUNTS[filmKey];
     return (Math.max(0, Math.min(count - 1, idx)) / Math.max(1, count - 1)) * dur;
@@ -111,8 +105,17 @@ export function createFilmController() {
     }
   }
 
+  function clearAllCaches() {
+    for (const bmp of bmpCache.values()) closeBitmap(bmp);
+    bmpCache.clear();
+    decodeInflight.clear();
+    seqHasPainted = false;
+    seqDrawn = { film: 'A', idx: -1 };
+    if (seqCanvas) seqCanvas.classList.remove('is-active');
+  }
+
   function evictBmpCache(focusFilm, focusIdx) {
-    while (bmpCache.size > SEQ_MAX_DECODED) {
+    while (bmpCache.size > maxDecoded) {
       let farKey = null;
       let farDist = -1;
       for (const k of bmpCache.keys()) {
@@ -138,14 +141,12 @@ export function createFilmController() {
     const count = bundles[filmKey].meta?.count || SEQ_COUNTS[filmKey];
     for (let d = 1; d < count; d++) {
       const hi = targetIdx + d;
-      if (hi < count) {
-        const bHi = bmpCache.get(seqKey(filmKey, hi));
-        if (bHi) return { idx: hi, img: bHi };
+      if (hi < count && bmpCache.has(seqKey(filmKey, hi))) {
+        return { idx: hi, img: bmpCache.get(seqKey(filmKey, hi)) };
       }
       const lo = targetIdx - d;
-      if (lo >= 0) {
-        const bLo = bmpCache.get(seqKey(filmKey, lo));
-        if (bLo) return { idx: lo, img: bLo };
+      if (lo >= 0 && bmpCache.has(seqKey(filmKey, lo))) {
+        return { idx: lo, img: bmpCache.get(seqKey(filmKey, lo)) };
       }
     }
     return null;
@@ -158,18 +159,17 @@ export function createFilmController() {
     return Boolean(off && off[0] + off[1] <= b.received);
   }
 
-  function decodeFrameFromBundle(filmKey, idx) {
+  function decodeFrameFromBundle(filmKey, idx, gen) {
     const k = seqKey(filmKey, idx);
     if (bmpCache.has(k) || decodeInflight.has(k) || !frameBytesReady(filmKey, idx)) return;
     const b = bundles[filmKey];
     const [offset, length] = b.meta.offsets[idx];
-    const slice = b.bytes.subarray(offset, offset + length);
-    const blob = new Blob([slice], { type: 'image/webp' });
+    const blob = new Blob([b.bytes.subarray(offset, offset + length)], { type: 'image/webp' });
     decodeInflight.add(k);
 
     const onDecoded = (bmp) => {
       decodeInflight.delete(k);
-      if (renderer !== 'sequence') {
+      if (gen !== bundleGen) {
         closeBitmap(bmp);
         return;
       }
@@ -184,25 +184,24 @@ export function createFilmController() {
     };
 
     if (typeof createImageBitmap === 'function') {
-      createImageBitmap(blob).then(onDecoded, onFail);
+      createImageBitmap(blob).then(onDecoded, () => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); onDecoded(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); onFail(); };
+        img.src = url;
+      });
     } else {
       const url = URL.createObjectURL(blob);
       const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        onDecoded(img);
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        onFail();
-      };
+      img.onload = () => { URL.revokeObjectURL(url); onDecoded(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); onFail(); };
       img.src = url;
     }
   }
 
   function scheduleDecodes(focusFilm, focusIdx) {
-    if (renderer !== 'sequence') return;
-    if (decodeInflight.size >= SEQ_MAX_DECODE_CONCURRENCY) return;
+    if (decodeInflight.size >= MAX_DECODE_CONCURRENCY) return;
     const list = [];
     const seen = new Set();
     const want = (f, i) => {
@@ -215,73 +214,87 @@ export function createFilmController() {
       list.push([f, i]);
     };
 
-    // 1. Exact current frame first!
+    // 1. Exact target frame first
     want(focusFilm, focusIdx);
-    // 2. Immediate neighborhood (8 ahead in travel direction, 4 behind) -> instant 0ms canvas draw!
-    for (let s = 1; s <= 8; s++) {
+    // 2. Directional predictive lookahead (10 ahead, 5 behind) -> 0ms canvas paint!
+    for (let s = 1; s <= 10; s++) {
       want(focusFilm, focusIdx + seqDir * s);
-      if (s <= 4) want(focusFilm, focusIdx - seqDir * s);
+      if (s <= 5) want(focusFilm, focusIdx - seqDir * s);
     }
-    // 3. Pinned anchors (instant jumps / hard cut to Film B)
+    // 3. Pinned anchors for instant Home/End/beat cuts
     for (const pk of PINNED_SEQ) {
       const [pf, pi] = pk.split(':');
       want(pf, Number(pi));
     }
 
     for (const [f, i] of list) {
-      if (decodeInflight.size >= SEQ_MAX_DECODE_CONCURRENCY) break;
-      decodeFrameFromBundle(f, i);
+      if (decodeInflight.size >= MAX_DECODE_CONCURRENCY) break;
+      decodeFrameFromBundle(f, i, bundleGen);
     }
   }
 
-  async function loadMobileBundle(filmKey) {
+  async function loadSequenceBundle(filmKey, gen) {
     const b = bundles[filmKey];
-    if (b.loading || b.done) return;
+    if (b.loading || b.done || gen !== bundleGen) return;
     b.loading = true;
     b.failed = false;
-    const base = filmKey === 'A' ? 'assets/film/seq-a-p' : 'assets/film/seq-b-p';
+    const sfx = orient.toLowerCase();
+    const base = filmKey === 'A' ? `assets/film/seq-a-${sfx}` : `assets/film/seq-b-${sfx}`;
+    const signal = bundleAbort?.signal;
+
     try {
-      const metaRes = await fetch(`${base}.json?v=20261202b`);
-      if (!metaRes.ok) throw new Error(`meta ${metaRes.status}`);
+      const metaRes = await fetch(`${base}.json?v=${CACHE_VER}`, { signal });
+      if (!metaRes.ok || gen !== bundleGen) throw new Error(`meta ${metaRes.status}`);
       b.meta = await metaRes.json();
+      if (gen !== bundleGen) return;
+
       const last = b.meta.offsets[b.meta.offsets.length - 1];
       const totalLen = last[0] + last[1];
       b.bytes = new Uint8Array(totalLen);
       b.received = 0;
 
-      const binRes = await fetch(`${base}.bin?v=20261202b`);
-      if (!binRes.ok) throw new Error(`bin ${binRes.status}`);
+      const binRes = await fetch(`${base}.bin?v=${CACHE_VER}`, { signal });
+      if (!binRes.ok || gen !== bundleGen) throw new Error(`bin ${binRes.status}`);
 
       if (binRes.body && typeof binRes.body.getReader === 'function') {
         const reader = binRes.body.getReader();
         let nextKick = 0;
         while (true) {
           const { done, value } = await reader.read();
+          if (gen !== bundleGen) { try { reader.cancel(); } catch (_) {} return; }
           if (done) break;
           if (value) {
             const end = Math.min(totalLen, b.received + value.byteLength);
             b.bytes.set(value.subarray(0, end - b.received), b.received);
             b.received = end;
-            // Progressively decode frames as soon as chunks arrive (frame 0 paints in <100ms!)
-            if (b.received >= nextKick) {
-              nextKick = b.received + 160_000;
+            // Decode immediately on first chunk (frame 0 paints in <150ms!) and every ~180 KB thereafter
+            if (!seqHasPainted || b.received >= nextKick) {
+              nextKick = b.received + 180_000;
               scheduleDecodes(activeFilm, seqTargetIdx[activeFilm] || 0);
             }
           }
         }
       } else {
         const ab = await binRes.arrayBuffer();
+        if (gen !== bundleGen) return;
         b.bytes = new Uint8Array(ab);
         b.received = b.bytes.byteLength;
       }
+
+      if (gen !== bundleGen) return;
       b.done = true;
       b.loading = false;
       scheduleDecodes(activeFilm, seqTargetIdx[activeFilm] || 0);
-      // Warm Film B right after Film A finishes so p=0.74 cut is instantaneous!
-      if (filmKey === 'A' && renderer === 'sequence') {
-        loadMobileBundle('B');
+
+      // Strict clean waterfall: Film A -> Film B -> Cabin + 360° Spin!
+      if (filmKey === 'A') {
+        if (onFilmADoneCb) onFilmADoneCb();
+        loadSequenceBundle('B', gen);
+      } else if (filmKey === 'B') {
+        if (onFilmBDoneCb) onFilmBDoneCb();
       }
-    } catch (_) {
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
       b.loading = false;
       b.failed = true;
     }
@@ -289,24 +302,23 @@ export function createFilmController() {
 
   function drawSeqNow() {
     seqDrawPending = false;
-    if (renderer !== 'sequence' || !seqCanvas) return;
+    if (!seqCanvas) return;
     const target = seqTargetIdx[activeFilm] || 0;
     const found = findNearestDecoded(activeFilm, target);
     if (!found) return;
     if (seqHasPainted && seqDrawn.film === activeFilm && seqDrawn.idx === found.idx && cachedW > 0) {
-      return; // Already painted exact frame — zero wasted GPU blit!
+      return;
     }
 
     const { img, idx } = found;
-    // Cap DPR at 1.5 on phones (585px logical canvas width matches 540px WebP natively -> 2x faster GPU blit!)
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const cw = Math.max(1, Math.round(seqCanvas.clientWidth * dpr));
-    const ch = Math.max(1, Math.round(seqCanvas.clientHeight * dpr));
+    const cw = Math.max(1, Math.round((seqCanvas.clientWidth || window.innerWidth) * dpr));
+    const ch = Math.max(1, Math.round((seqCanvas.clientHeight || window.innerHeight) * dpr));
     if (!seqCtx) seqCtx = seqCanvas.getContext('2d', { alpha: false });
     if (!seqCtx) return;
 
-    const imgW = img.width || img.naturalWidth || 540;
-    const imgH = img.height || img.naturalHeight || 960;
+    const imgW = img.width || img.naturalWidth || (orient === 'P' ? 540 : 1280);
+    const imgH = img.height || img.naturalHeight || (orient === 'P' ? 960 : 720);
     const imgAspect = imgW / Math.max(1, imgH);
     const vpAspect = cw / ch;
     const fitWidth = cw < ch && vpAspect < imgAspect;
@@ -355,153 +367,59 @@ export function createFilmController() {
   }
 
   function requestSeqDraw() {
-    if (seqDrawPending || renderer !== 'sequence') return;
+    if (seqDrawPending) return;
     seqDrawPending = true;
     requestAnimationFrame(drawSeqNow);
   }
 
-  // --- Desktop Native `<video>` Helpers (Zero B-Frame `-bf 0 -g 6` + Background Blob RAM Upgrade!) ---
-  function pickDesktopUrl(videoEl) {
-    // Always use crisp zero-B-frame scrub master (`a-l-1440.mp4` / `b-l-1440.mp4`) — never choke scrolling on 46MB 4K B-frame MP4!
-    return videoEl.dataset.srcL;
-  }
-
-  function applyPosterAndStills(currentOrient) {
+  function applyPoster(currentOrient) {
     const sfx = currentOrient.toLowerCase();
     if (posterEl) posterEl.src = `assets/film/poster-${sfx}.jpg`;
-    if (vidA) vidA.poster = currentOrient === 'P' ? vidA.dataset.posterP : vidA.dataset.posterL;
-    if (vidB) vidB.poster = currentOrient === 'P' ? vidB.dataset.posterP : vidB.dataset.posterL;
-    if (restR1) restR1.src = `assets/stills/r1-${sfx}.jpg`;
-    if (restR2) restR2.src = `assets/stills/r2-${sfx}.jpg`;
-    if (timeline?.avif) {
-      if (restR1Avif) restR1Avif.srcset = `assets/stills/r1-${sfx}.avif`;
-      if (restR2Avif) restR2Avif.srcset = `assets/stills/r2-${sfx}.avif`;
-    } else {
-      if (restR1Avif) restR1Avif.removeAttribute('srcset');
-      if (restR2Avif) restR2Avif.removeAttribute('srcset');
-    }
   }
 
-  function upgradeVideoToMemoryBlob(videoEl, key, url) {
-    if (blobUpgraded[key] || !videoEl || !url) return;
-    blobUpgraded[key] = true;
-    fetch(url)
-      .then((res) => (res.ok ? res.blob() : null))
-      .then((blob) => {
-        if (!blob || renderer !== 'video' || videoEl.dataset.loadedUrl !== url) return;
-        const objUrl = URL.createObjectURL(blob);
-        const keep = desiredTime[key] || 0;
-        const onReady = () => {
-          videoEl.removeEventListener('loadedmetadata', onReady);
-          try { videoEl.currentTime = desiredTime[key] ?? keep; } catch (_) {}
-        };
-        videoEl.addEventListener('loadedmetadata', onReady);
-        videoEl.dataset.blobUrl = objUrl;
-        videoEl.src = objUrl;
-        videoEl.load();
-      })
-      .catch(() => {
-        blobUpgraded[key] = false;
-      });
-  }
+  function startForOrientation(nextOrient) {
+    if (bundleAbort) bundleAbort.abort();
+    bundleAbort = new AbortController();
+    const gen = ++bundleGen;
 
-  function loadVideoSource(videoEl, key, url) {
-    if (!videoEl || !url) return;
-    if (videoEl.dataset.loadedUrl === url) return;
-    videoEl.dataset.loadedUrl = url;
-    videoEl.muted = true;
-    videoEl.defaultMuted = true;
-    videoEl.playsInline = true;
-    // Instant HTTP Range start (<100ms frame 0), then upgrade cleanly to local RAM Blob for 0ms seeking!
-    videoEl.src = url;
-    videoEl.load();
-    upgradeVideoToMemoryBlob(videoEl, key, url);
-  }
+    orient = nextOrient;
+    maxDecoded = orient === 'P' ? 36 : 48;
+    bundles.A = { meta: null, bytes: null, received: 0, loading: false, done: false, failed: false };
+    bundles.B = { meta: null, bytes: null, received: 0, loading: false, done: false, failed: false };
+    clearAllCaches();
+    applyPoster(orient);
 
-  function unlockSafariVideo(videoEl, key) {
-    if (renderer !== 'video' || unlockedKey[key] || !videoEl || !videoEl.src) return;
-    videoEl.muted = true;
-    videoEl.playsInline = true;
-    try {
-      const p = videoEl.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          unlockedKey[key] = true;
-          videoEl.pause();
-          const keep = desiredTime[key] || 0;
-          if (videoEl.readyState >= 1) {
-            try { videoEl.currentTime = keep; } catch (_) {}
-          }
-        }).catch(() => {});
-      }
-    } catch (_) {}
-  }
-
-  function unlockAll() {
-    if (renderer !== 'video') return;
-    if (!unlockedKey.A) unlockSafariVideo(vidA, 'A');
-    if (!unlockedKey.B) unlockSafariVideo(vidB, 'B');
+    // Load Film A exclusively first so Frame 0..30 stream at full speed with zero contention!
+    loadSequenceBundle('A', gen);
   }
 
   function setActive(filmKey) {
     activeFilm = filmKey;
-    if (renderer === 'sequence') {
-      if (vidA) vidA.classList.remove('is-active');
-      if (vidB) vidB.classList.remove('is-active');
-      if (seqCanvas && seqHasPainted) seqCanvas.classList.add('is-active');
-      if (filmKey === 'B' && !bundles.B.done && !bundles.B.loading) loadMobileBundle('B');
-    } else {
-      if (seqCanvas) seqCanvas.classList.remove('is-active');
-      if (vidA) vidA.classList.toggle('is-active', filmKey === 'A');
-      if (vidB) vidB.classList.toggle('is-active', filmKey === 'B');
-    }
-  }
-
-  function flushVideoSeek(filmKey) {
-    const v = filmKey === 'A' ? vidA : vidB;
-    const target = pendingSeek[filmKey];
-    if (!v || target === null || v.readyState < 1 || v.seeking) return;
-    pendingSeek[filmKey] = null;
-    if (Math.abs(v.currentTime - target) > 0.012) {
-      try { v.currentTime = target; } catch (_) {}
+    if (filmKey === 'B' && !bundles.B.done && !bundles.B.loading) {
+      loadSequenceBundle('B', bundleGen);
     }
   }
 
   function applySeekTime(filmKey, seconds) {
     if (filmKey !== 'A' && filmKey !== 'B') return;
-    const tl = timeline[orient]?.[filmKey];
-    const v = filmKey === 'A' ? vidA : vidB;
-    const maxDur = tl?.duration ?? (v && Number.isFinite(v.duration) ? v.duration : 14);
+    const tl = timeline[orient]?.[filmKey] || DEFAULT_TIMELINE.L[filmKey];
+    const maxDur = tl?.duration ?? (filmKey === 'A' ? 14 : 4);
     const clamped = Math.max(0, Math.min(Math.max(0, maxDur - 0.001), Number(seconds) || 0));
     desiredTime[filmKey] = clamped;
 
-    if (renderer === 'sequence') {
-      const nextIdx = timeToSeqIdx(filmKey, clamped);
-      if (nextIdx !== seqLastIdx[filmKey]) {
-        seqDir = nextIdx >= seqLastIdx[filmKey] ? 1 : -1;
-        seqLastIdx[filmKey] = nextIdx;
-      }
-      seqTargetIdx[filmKey] = nextIdx;
-      scheduleDecodes(filmKey, nextIdx);
-      requestSeqDraw();
-      return;
+    const nextIdx = timeToSeqIdx(filmKey, clamped);
+    if (nextIdx !== seqLastIdx[filmKey]) {
+      seqDir = nextIdx >= seqLastIdx[filmKey] ? 1 : -1;
+      seqLastIdx[filmKey] = nextIdx;
     }
-
-    if (!v) return;
-    if (v.readyState >= 1) {
-      if (v.seeking) {
-        pendingSeek[filmKey] = clamped;
-      } else if (Math.abs(v.currentTime - clamped) > 0.012) {
-        try { v.currentTime = clamped; } catch (_) {}
-      }
-    }
+    seqTargetIdx[filmKey] = nextIdx;
+    scheduleDecodes(filmKey, nextIdx);
+    requestSeqDraw();
   }
 
   function seek(filmKey, seconds) {
     if (filmKey !== 'A' && filmKey !== 'B') return;
-    if (activeFilm !== filmKey) {
-      setActive(filmKey);
-    }
+    if (activeFilm !== filmKey) setActive(filmKey);
     applySeekTime(filmKey, seconds);
   }
 
@@ -523,95 +441,38 @@ export function createFilmController() {
     return null;
   }
 
-  function hideRestStills() {
-    if (!restShown) return;
-    restShown = false;
-    if (restR1) restR1.classList.remove('is-shown');
-    if (restR2) restR2.classList.remove('is-shown');
-  }
-
-  function updateRestStills(p, isIdle) {
-    if (!isIdle) {
-      hideRestStills();
-      return;
-    }
-    const nearR1 = Math.abs(p - 0.26) < 0.015 || Math.abs(p - 0.74) < 0.015;
-    const nearR2 = Math.abs(p - 0.38) < 0.015;
-    restShown = nearR1 || nearR2;
-    if (restR1) restR1.classList.toggle('is-shown', nearR1);
-    if (restR2) restR2.classList.toggle('is-shown', nearR2);
-  }
-
   function syncStage(stage) {
-    hideRestStills();
-    if (idleTimer) clearTimeout(idleTimer);
     if (stage.mode === 'film' && stage.film) {
       const t = timeForStage(stage);
       if (t !== null) seek(stage.film, t);
-      idleTimer = setTimeout(() => updateRestStills(stage.p, true), 200);
     }
   }
 
-  function activateRendererForOrientation(currentOrient) {
-    orient = currentOrient;
-    renderer = orient === 'P' && seqCanvas ? 'sequence' : 'video';
-    applyPosterAndStills(orient);
+  async function initFilm(options = {}) {
+    onFilmADoneCb = typeof options.onFilmADone === 'function' ? options.onFilmADone : null;
+    onFilmBDoneCb = typeof options.onFilmBDone === 'function' ? options.onFilmBDone : null;
 
-    if (renderer === 'sequence') {
-      if (vidA) vidA.classList.remove('is-active');
-      if (vidB) vidB.classList.remove('is-active');
-      loadMobileBundle('A');
-      requestSeqDraw();
-    } else {
-      if (seqCanvas) seqCanvas.classList.remove('is-active');
-      if (vidA) loadVideoSource(vidA, 'A', pickDesktopUrl(vidA));
-      if (vidB) loadVideoSource(vidB, 'B', pickDesktopUrl(vidB));
-      setActive(activeFilm);
-      unlockAll();
-    }
-  }
+    // Start Film A streaming IMMEDIATELY without waiting on timeline.json!
+    startForOrientation(mqPortrait.matches ? 'P' : 'L');
 
-  async function initFilm() {
-    try {
-      const res = await fetch('assets/film/timeline.json');
-      if (res.ok) {
-        const parsed = await res.json();
+    // Optionally refresh timeline metadata in background
+    fetch('assets/film/timeline.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((parsed) => {
         if (parsed && parsed.L && parsed.P) timeline = parsed;
-      }
-    } catch (_) {}
-
-    if (vidA) {
-      vidA.addEventListener('loadedmetadata', () => applySeekTime('A', desiredTime.A));
-      vidA.addEventListener('seeked', () => flushVideoSeek('A'));
-      vidA.addEventListener('canplay', () => unlockSafariVideo(vidA, 'A'));
-    }
-    if (vidB) {
-      vidB.addEventListener('loadedmetadata', () => applySeekTime('B', desiredTime.B));
-      vidB.addEventListener('seeked', () => flushVideoSeek('B'));
-      vidB.addEventListener('canplay', () => unlockSafariVideo(vidB, 'B'));
-    }
-
-    activateRendererForOrientation(mqPortrait.matches ? 'P' : 'L');
-
-    const gestureOpts = { capture: true, passive: true };
-    window.addEventListener('touchstart', unlockAll, gestureOpts);
-    window.addEventListener('touchend', unlockAll, gestureOpts);
-    window.addEventListener('pointerdown', unlockAll, gestureOpts);
-    window.addEventListener('keydown', unlockAll, gestureOpts);
+      })
+      .catch(() => {});
 
     const onVpResize = () => {
-      if (renderer === 'sequence') {
-        cachedW = 0;
-        requestSeqDraw();
-      }
+      cachedW = 0;
+      requestSeqDraw();
     };
     window.addEventListener('resize', onVpResize, { passive: true });
     if (window.visualViewport) window.visualViewport.addEventListener('resize', onVpResize, { passive: true });
 
     const recover = () => {
-      if (renderer !== 'sequence') return;
-      if (bundles.A.failed) loadMobileBundle('A');
-      if (bundles.B.failed) loadMobileBundle('B');
+      if (bundles.A.failed) loadSequenceBundle('A', bundleGen);
+      if (bundles.B.failed && bundles.A.done) loadSequenceBundle('B', bundleGen);
       scheduleDecodes(activeFilm, seqTargetIdx[activeFilm] || 0);
       requestSeqDraw();
     };
@@ -624,7 +485,7 @@ export function createFilmController() {
     mqPortrait.addEventListener('change', (e) => {
       const next = e.matches ? 'P' : 'L';
       if (next === orient) return;
-      activateRendererForOrientation(next);
+      startForOrientation(next);
       applySeekTime(activeFilm, desiredTime[activeFilm] || 0);
     });
 
@@ -632,12 +493,8 @@ export function createFilmController() {
   }
 
   function getCurrentTime(filmKey = activeFilm) {
-    if (renderer === 'sequence') {
-      const idx = seqDrawn.film === filmKey && seqDrawn.idx >= 0 ? seqDrawn.idx : (seqTargetIdx[filmKey] || 0);
-      return seqIdxToTime(filmKey, idx);
-    }
-    const v = filmKey === 'A' ? vidA : vidB;
-    return v ? v.currentTime : 0;
+    const idx = seqDrawn.film === filmKey && seqDrawn.idx >= 0 ? seqDrawn.idx : (seqTargetIdx[filmKey] || 0);
+    return seqIdxToTime(filmKey, idx);
   }
 
   return {
@@ -654,10 +511,12 @@ export function createFilmController() {
     getSequenceState: () => ({
       renderer,
       activeFilm,
+      orient,
       targetIdx: seqTargetIdx[activeFilm] || 0,
       drawnFilm: seqDrawn.film,
       drawnIdx: seqDrawn.idx,
       cachedCount: bmpCache.size,
+      bundleAReceived: bundles.A.received,
       bundleADone: bundles.A.done,
       bundleBDone: bundles.B.done,
       painted: seqHasPainted,
