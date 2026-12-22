@@ -413,10 +413,10 @@ body.is-released .topbar {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: clamp(12px, 2.2vh, 22px);
+  bottom: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   opacity: 0;
   pointer-events: none;
 }
@@ -469,7 +469,7 @@ body.is-released .topbar {
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: rgba(12, 14, 18, 0.65);
-  aspect-ratio: 16 / 6;
+  height: 66px;
   overflow: hidden;
   cursor: pointer;
   min-height: 44px;

@@ -7,7 +7,7 @@
  * - Strict non-competing waterfall: streams Film A alone first (frame 0 paints in <150ms), then
  *   Film B, then fires `onReady` so the 360° cabin & 360° spin pre-warm cleanly with zero contention.
  */
-const CACHE_VER = '20261222a';
+const CACHE_VER = '20261222b';
 
 const DEFAULT_TIMELINE = {
   fps: 24,

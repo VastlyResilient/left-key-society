@@ -7,15 +7,15 @@
  */
 export const ENTRY = Object.freeze({
   yaw: 0.0,
-  pitch: -7.0,
-  pitchL: -7.0,
+  pitch: -13.5,
+  pitchL: -13.5,
   pitchP: -8.0,
   fovL: 70.0,
   fovP: 64.0,
 });
 
 export const VIEWS = Object.freeze({
-  dash:      { yaw: 0.0,    pitch: -7.0 },
+  dash:      { yaw: 0.0,    pitch: -13.5 },
   driver:    { yaw: -46.0,  pitch: -10.0 },
   passenger: { yaw: 46.0,   pitch: -10.0 },
   rear:      { yaw: 180.0,  pitch: -8.0 },

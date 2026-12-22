@@ -139,10 +139,10 @@ def process_film_a(is_p: bool, badge_data):
     cap.release()
     h, w = frames[0].shape[:2]
 
-    # Match cabin FOV cleanly: L = 70°, pitch = -7° (clears steering-wheel crest above bottom title!);
-    # P = 64°, pitch = -8° (fits full steering-wheel crest inside left edge on 390x844 iPhone!)
+    # Match cabin FOV cleanly: L = 70°, pitch = -13.5° (lifts steering-wheel Porsche crest completely above dock!);
+    # P = 64°, pitch = -8° (fits full steering-wheel crest inside left edge & PDK shifter above dock on iPhone!)
     target_fov = 64.0 if is_p else 70.0
-    target_pitch = -8.0 if is_p else -7.0
+    target_pitch = -8.0 if is_p else -13.5
     orig_fov = 66.0 if is_p else 92.0
     k3_target = render_pano_entry(w, h, target_fov, yaw_deg=0.0, pitch_deg=target_pitch)
     zoom_ratio = math.tan(math.radians(orig_fov * 0.5)) / math.tan(math.radians(target_fov * 0.5))
